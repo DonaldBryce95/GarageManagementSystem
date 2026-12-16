@@ -1,4 +1,8 @@
+using GarageManagementSystem.Application.Interfaces;
+using GarageManagementSystem.Application.Mappings;
+using GarageManagementSystem.Application.Services;
 using GarageManagementSystem.Infrastructure.Data;
+using GarageManagementSystem.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -6,6 +10,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 builder.Services.AddControllers();
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+builder.Services.AddScoped<ICustomerService, CustomerService>();
+builder.Services.AddAutoMapper(cfg => { }, typeof(CustomerProfile));
 
 var app = builder.Build();
 
