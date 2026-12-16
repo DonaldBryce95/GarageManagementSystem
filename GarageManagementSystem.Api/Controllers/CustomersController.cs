@@ -1,0 +1,47 @@
+using GarageManagementSystem.Application.Dtos;
+using GarageManagementSystem.Application.Interfaces;
+using Microsoft.AspNetCore.Mvc;
+
+namespace GarageManagementSystem.Api.Controllers
+{
+  [ApiController]
+  [Route("api/[controller]")]
+  public class CustomersController : ControllerBase
+  {
+    private readonly ICustomerService _customerService;
+
+    public CustomersController(ICustomerService customerService)
+    {
+      _customerService = customerService;
+    }
+
+    [HttpGet("{customerId}")]
+    public async Task<ActionResult<CustomerDto>> GetCustomerById(int customerId)
+    {
+      var customer = await _customerService.GetCustomerByIdAsync(customerId);
+
+      if(customer is null)
+      {
+        return NotFound();
+      }
+
+      return Ok(customer);
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<CustomerDto>> AddCustomer(CreateCustomerDto createCustomerDto)
+    {
+      var customer = await _customerService.AddCustomerAsync(createCustomerDto);
+
+      return CreatedAtAction(nameof(GetCustomerById), new { customerId = customer.CustomerId}, customer);
+    }
+
+    [HttpPut("{customerId}")]
+    public async Task<ActionResult<CustomerDto>> UpdateCustomer(int customerId, UpdateCustomerDto updateCustomerDto)
+    {
+      var customer = await _customerService.UpdateCustomerAsync(customerId, updateCustomerDto);
+
+      return Ok(customer);
+    }
+  }
+}
