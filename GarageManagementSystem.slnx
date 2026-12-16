@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="GarageManagementSystem.Api/GarageManagementSystem.Api.csproj" />
+  <Project Path="GarageManagementSystem.Application/GarageManagementSystem.Application.csproj" />
+  <Project Path="GarageManagementSystem.Domain/GarageManagementSystem.Domain.csproj" />
+  <Project Path="GarageManagementSystem.Infrastructure/GarageManagementSystem.Infrastructure.csproj" />
+</Solution>
