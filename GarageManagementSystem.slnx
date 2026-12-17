@@ -3,4 +3,5 @@
   <Project Path="GarageManagementSystem.Application/GarageManagementSystem.Application.csproj" />
   <Project Path="GarageManagementSystem.Domain/GarageManagementSystem.Domain.csproj" />
   <Project Path="GarageManagementSystem.Infrastructure/GarageManagementSystem.Infrastructure.csproj" />
+  <Project Path="GarageManagementSystem.Tests/GarageManagementSystem.Tests.csproj" />
 </Solution>
