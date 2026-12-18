@@ -18,6 +18,15 @@ namespace GarageManagementSystem.Domain.Entities
 
     public DateTime AppointmentDate { get; set; }
 
+    public TimeSpan Duration => BookingType switch
+    {
+      BookingType.Service => TimeSpan.FromHours(1),
+      BookingType.Repair => TimeSpan.FromHours(2),
+      _ => throw new ArgumentOutOfRangeException()
+    };
+
+    public DateTime EndDateTime => AppointmentDate + Duration;
+
     public ICollection<BookingPart> BookingParts { get; set; } = new List<BookingPart>();
   }
 }

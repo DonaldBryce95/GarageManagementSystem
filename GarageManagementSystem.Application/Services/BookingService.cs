@@ -1,0 +1,145 @@
+using AutoMapper;
+using GarageManagementSystem.Application.Dtos;
+using GarageManagementSystem.Application.Interfaces;
+using GarageManagementSystem.Domain.Entities;
+
+namespace GarageManagementSystem.Application.Services
+{
+  public class BookingService : IBookingService
+  {
+    private readonly IBookingRepository _bookingRepository;
+
+    private readonly ICustomerRepository _customerRepository;
+
+    private readonly IVehicleRepository _vehicleRepository;
+
+    private readonly IMechanicRepository _mechanicRepository;
+
+    private readonly IMapper _mapper;
+
+    public BookingService(IBookingRepository bookingRepository, ICustomerRepository customerRepository, IVehicleRepository vehicleRepository, IMechanicRepository mechanicRepository, IMapper mapper)
+    {
+      _bookingRepository = bookingRepository;
+      _customerRepository = customerRepository;
+      _vehicleRepository = vehicleRepository;
+      _mechanicRepository = mechanicRepository;
+      _mapper = mapper;
+    }
+
+    public async Task<BookingDto> CreateBookingAsync(int customerId, int vehicleId, int mechanicId, CreateBookingDto createBookingDto)
+    {
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(customerId);
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(vehicleId);
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(mechanicId);
+      ArgumentNullException.ThrowIfNull(createBookingDto);
+
+      var customer = await _customerRepository.GetCustomerByIdAsync(customerId);
+
+      if(customer is null)
+      {
+        throw new InvalidOperationException($"CustomerID: {customerId} was not found.");
+      }
+
+      var customerVehicle = await _vehicleRepository.GetVehicleByIdAndCustomerIdAsync(vehicleId, customerId);
+
+      if(customerVehicle is null)
+      {
+        throw new InvalidOperationException($"VehicleID: {vehicleId} for CustomerID: {customerId} was not found.");
+      }
+
+      var mechanic = await _mechanicRepository.GetMechanicByIdAsync(mechanicId);
+
+      if(mechanic is null)
+      {
+        throw new InvalidOperationException($"Mechanic ID: {mechanicId} was not found.");
+      }
+
+      if (createBookingDto.AppointmentDate == default)
+      {
+        throw new ArgumentException("Appointment date is required.");
+      }
+
+      if(createBookingDto.AppointmentDate.DayOfWeek == DayOfWeek.Saturday || createBookingDto.AppointmentDate.DayOfWeek == DayOfWeek.Sunday)
+      {
+        throw new ArgumentException("Invalid date: the garage is closed on weekends.");
+      }
+
+      if(createBookingDto.AppointmentDate.TimeOfDay < new TimeSpan(8, 0, 0) || createBookingDto.AppointmentDate.TimeOfDay >= new TimeSpan(17, 0, 0))
+      {
+        throw new ArgumentException("Invalid time: the garage opening time is (08:00 - 17:00).");
+      }
+
+      TimeSpan duration;
+
+      if(!Enum.IsDefined(createBookingDto.BookingType))
+      {
+        throw new InvalidOperationException("Booking type is not valid.");
+      }
+
+      if(createBookingDto.BookingType == BookingType.Service)
+      {
+        duration = new TimeSpan(1, 0, 0);
+      }
+      else
+      {
+        duration = new TimeSpan(2, 0, 0);
+      }
+
+      var endTime = createBookingDto.AppointmentDate + duration;
+
+      if (endTime.TimeOfDay > new TimeSpan(17, 0, 0))
+      {
+        throw new ArgumentException("Booking cannot extend beyond closing time (17:00).");
+      }
+
+      var hasOverlap = await _bookingRepository.HasOverlappingBookingAsync(mechanicId, createBookingDto.AppointmentDate, endTime);
+
+      if (hasOverlap)
+      {
+        throw new InvalidOperationException("Mechanic already has a booking during this time.");
+      }
+
+      var booking = new Booking
+      {
+        MechanicId = mechanicId,
+        VehicleId = vehicleId,
+        BookingType = createBookingDto.BookingType,
+        AppointmentDate = createBookingDto.AppointmentDate,
+        BookingStatus = BookingStatus.Pending
+      };
+
+      var createdBooking = await _bookingRepository.CreateBookingAsync(booking);
+
+      return _mapper.Map<BookingDto>(createdBooking);
+    }
+
+    public async Task<BookingDto?> GetBookingByIdAsync(int bookingId)
+    {
+      var booking = await _bookingRepository.GetBookingByIdAsync(bookingId);
+
+      if(booking is null)
+      {
+        return null;
+      }
+
+      return _mapper.Map<BookingDto>(booking);
+    }
+
+    public async Task<IEnumerable<BookingDto>> GetBookingsByDateAsync(DateTime date)
+    {
+      if (date == default)
+      {
+        throw new ArgumentException("A valid date must be provided.");
+      }
+
+      if (date.DayOfWeek == DayOfWeek.Saturday || date.DayOfWeek == DayOfWeek.Sunday)
+      {
+        throw new ArgumentException("Bookings are not available on weekends.");
+      }
+
+      var bookings = await _bookingRepository.GetBookingsByDateAsync(date);
+
+      return _mapper.Map<IEnumerable<BookingDto>>(bookings);
+    }
+  }
+}

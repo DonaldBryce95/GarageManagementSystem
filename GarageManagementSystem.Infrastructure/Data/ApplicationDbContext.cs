@@ -41,6 +41,10 @@ namespace GarageManagementSystem.Infrastructure.Data
         bp.BookingId,
         bp.PartId
       });
+
+      modelBuilder.Entity<Booking>().Ignore(b => b.Duration);
+      
+      modelBuilder.Entity<Booking>().Ignore(b => b.EndDateTime);
     }
   }
 }
