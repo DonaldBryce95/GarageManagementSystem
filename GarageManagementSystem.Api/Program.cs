@@ -1,3 +1,4 @@
+using GarageManagementSystem.Api.Exceptions;
 using GarageManagementSystem.Application.Interfaces;
 using GarageManagementSystem.Application.Mappings;
 using GarageManagementSystem.Application.Services;
@@ -17,6 +18,8 @@ builder.Services.AddScoped<IVehicleService, VehicleService>();
 builder.Services.AddScoped<IMechanicRepository, MechanicRepository>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 builder.Services.AddScoped<IBookingService, BookingService>();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 builder.Services.AddAutoMapper(cfg => { }, typeof(CustomerProfile));
 
 var app = builder.Build();
@@ -26,6 +29,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
+app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.MapControllers();
 
