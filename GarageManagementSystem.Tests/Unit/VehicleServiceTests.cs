@@ -1,5 +1,4 @@
 using AutoMapper;
-using Castle.Components.DictionaryAdapter.Xml;
 using GarageManagementSystem.Application.Dtos;
 using GarageManagementSystem.Application.Interfaces;
 using GarageManagementSystem.Application.Services;
@@ -7,7 +6,7 @@ using GarageManagementSystem.Domain.Entities;
 using Moq;
 using Shouldly;
 
-namespace GarageManagementSystem.Tests
+namespace GarageManagementSystem.Tests.Unit
 {
   public class VehicleServiceTests
   {

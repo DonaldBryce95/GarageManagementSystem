@@ -6,7 +6,7 @@ using GarageManagementSystem.Domain.Entities;
 using Moq;
 using Shouldly;
 
-namespace GarageManagementSystem.Tests
+namespace GarageManagementSystem.Tests.Unit
 {
   public class BookingServiceTests
   {
