@@ -14,6 +14,7 @@ builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<ICustomerService, CustomerService>();
 builder.Services.AddScoped<IVehicleRepository, VehicleRepository>();
 builder.Services.AddScoped<IVehicleService, VehicleService>();
+builder.Services.AddScoped<IMechanicRepository, MechanicRepository>();
 builder.Services.AddAutoMapper(cfg => { }, typeof(CustomerProfile));
 
 var app = builder.Build();
