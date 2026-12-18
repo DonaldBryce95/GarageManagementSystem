@@ -1,0 +1,13 @@
+using GarageManagementSystem.Application.Dtos;
+
+namespace GarageManagementSystem.Application.Interfaces
+{
+  public interface IBookingService
+  {
+    Task<IEnumerable<BookingDto>> GetBookingsByDateAsync(DateTime date);
+
+    Task<BookingDto> CreateBookingAsync(int customerId, int vehicleId, int mechanicId, CreateBookingDto createBookingDto);
+
+    Task<BookingDto?> GetBookingByIdAsync(int bookingId);
+  }
+}
