@@ -1,0 +1,124 @@
+using System.Net.Http.Json;
+using GarageManagementSystem.Application.Dtos;
+using GarageManagementSystem.Infrastructure.Data;
+using GarageManagementSystem.Tests.Integration.Helpers;
+using Microsoft.Extensions.DependencyInjection;
+using GarageManagementSystem.Domain.Entities;
+using Shouldly;
+
+namespace GarageManagementSystem.Tests.Integration
+{
+  public class BookingApiIntegrationTests
+  {
+    [Fact]
+    public async Task GetAllBookings_ReturnsOk()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      await factory.InitializeDatabase();
+
+      using(var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        await GarageDataSeeder.SeedAsync(db);
+      }
+
+      using var client = factory.CreateClient();
+
+      var response = await client.GetAsync("api/bookings?date=2026-12-21");
+
+      response.StatusCode.ShouldBe(System.Net.HttpStatusCode.OK);
+
+      var bookings = await response.Content.ReadFromJsonAsync<IEnumerable<BookingDto>>();
+
+      bookings.ShouldNotBeNull();
+      bookings.Count().ShouldBe(3);
+    }
+
+    [Fact]
+    public async Task GetBookingById_ReturnsNotFound_WhenBookingDoesNotExist()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      await factory.InitializeDatabase();
+
+      using var client = factory.CreateClient();
+
+      var response = await client.GetAsync("api/bookings/999");
+
+      response.StatusCode.ShouldBe(System.Net.HttpStatusCode.NotFound);
+    }
+
+    
+    [Fact]
+    public async Task GetBookingById_ReturnsOk_WhenBookingExists()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      await factory.InitializeDatabase();
+
+      using(var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        await GarageDataSeeder.SeedAsync(db);
+      }
+
+      using var client = factory.CreateClient();
+
+      var response = await client.GetAsync("api/bookings/1");
+
+      response.StatusCode.ShouldBe(System.Net.HttpStatusCode.OK);
+
+      var booking = await response.Content.ReadFromJsonAsync<BookingDto>();
+
+      booking.ShouldNotBeNull();
+      booking.BookingId.ShouldBe(1);
+      booking.MechanicId.ShouldBe(1);
+      booking.VehicleId.ShouldBe(1);
+      booking.BookingType.ShouldBe(BookingType.Service);
+      booking.BookingStatus.ShouldBe(BookingStatus.Pending);
+    }
+
+    [Fact]
+    public async Task CreateBooking_ReturnCreated_WhenDataIsValid()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      await factory.InitializeDatabase();
+
+      using(var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        await GarageDataSeeder.SeedAsync(db);
+      }
+
+      var createBookingDto = new CreateBookingDto
+      {
+        BookingType = BookingType.Service,
+        AppointmentDate = new DateTime(2026, 12, 23, 10, 0, 0)
+      };
+
+      using var client = factory.CreateClient();
+
+      var response = await client.PostAsJsonAsync("api/bookings/1/1/1/book", createBookingDto);
+
+      response.StatusCode.ShouldBe(System.Net.HttpStatusCode.Created);
+
+      var createdBooking = await response.Content.ReadFromJsonAsync<BookingDto>();
+
+      createdBooking.ShouldNotBeNull();
+      createdBooking.BookingId.ShouldBeGreaterThan(0);
+      createdBooking.MechanicId.ShouldBe(1);
+      createdBooking.VehicleId.ShouldBe(1);
+      createdBooking.BookingStatus.ShouldBe(BookingStatus.Pending);
+      createdBooking.BookingType.ShouldBe(BookingType.Service);
+      createdBooking.AppointmentDate.ShouldBe(new DateTime(2026, 12, 23, 10, 0, 0));
+
+      response.Headers.Location.ShouldNotBeNull();
+      response.Headers.Location.ToString().ShouldContain("api/bookings/");
+    }
+  }
+}
