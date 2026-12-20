@@ -44,6 +44,19 @@ namespace GarageManagementSystem.Infrastructure.Repositories
       return await _dbContext.Bookings.Where(b => b.AppointmentDate >= startOfDay && b.AppointmentDate < endOfDay).OrderBy(b => b.AppointmentDate).ToListAsync();
     }
 
+    public async Task<IEnumerable<Booking>> GetBookingsByWeekAsync(DateTime startDate)
+    {
+      var startOfWeek = startDate.Date.AddHours(8);
+      var endOfWeek = startDate.Date.AddDays(5).AddHours(8);
+
+      return await _dbContext.Bookings
+        .Where(b => b.AppointmentDate >= startOfWeek && 
+                    b.AppointmentDate < endOfWeek)
+        .Include(b => b.Mechanic)
+        .OrderBy(b => b.AppointmentDate)
+        .ToListAsync();
+    }
+
     public async Task<bool> HasOverlappingBookingAsync(int mechanicId, DateTime requestedStart, DateTime requestedEnd)
     {
       return await _dbContext.Bookings.AnyAsync(b => b.MechanicId == mechanicId && b.AppointmentDate < requestedEnd && (b.BookingType == BookingType.Service ? b.AppointmentDate.AddHours(1) : b.AppointmentDate.AddHours(2)) > requestedStart);
