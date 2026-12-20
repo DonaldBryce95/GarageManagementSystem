@@ -28,6 +28,14 @@ namespace GarageManagementSystem.Infrastructure.Repositories
       return await _dbContext.Bookings.FirstOrDefaultAsync(b => b.BookingId == bookingId);
     }
 
+    public async Task<IEnumerable<Booking>> GetBookingsByVehicleIdAsync(int vehicleId)
+    {
+      return await _dbContext.Bookings
+        .Where(b => b.VehicleId == vehicleId)
+        .OrderByDescending(b => b.AppointmentDate)
+        .ToListAsync();
+    }
+
     public async Task<IEnumerable<Booking>> GetBookingsByDateAsync(DateTime date)
     {
       var startOfDay = date.Date.AddHours(8);

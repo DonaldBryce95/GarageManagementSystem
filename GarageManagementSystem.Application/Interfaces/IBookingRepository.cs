@@ -8,6 +8,8 @@ namespace GarageManagementSystem.Application.Interfaces
 
     Task<IEnumerable<Booking>> GetBookingsByDateAsync(DateTime date);
 
+    Task<IEnumerable<Booking>> GetBookingsByVehicleIdAsync(int vehicleId);
+
     Task<bool> HasOverlappingBookingAsync(int mechanicId, DateTime requestedStart, DateTime requestedEnd);
 
     Task<Booking?> GetBookingByIdAsync(int bookingId);
