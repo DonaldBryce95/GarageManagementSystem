@@ -45,6 +45,13 @@ namespace GarageManagementSystem.Application.Services
       return _mapper.Map<VehicleDto>(addedVehicle);
     }
 
+    public async Task<IEnumerable<VehicleDto>> GetAllVehiclesAsync()
+    {
+      var vehicles = await _vehicleRepository.GetAllVehiclesAsync();
+
+      return _mapper.Map<IEnumerable<VehicleDto>>(vehicles);
+    }
+
     public async Task<VehicleDto?> GetVehicleByIdAsync(int vehicleId)
     {
       ArgumentOutOfRangeException.ThrowIfNegativeOrZero(vehicleId);

@@ -22,6 +22,15 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddAutoMapper(cfg => { }, typeof(CustomerProfile));
 
+builder.Services.AddCors(options =>
+{
+options.AddPolicy("React", policy =>
+policy.WithOrigins("http://localhost:5174")
+.AllowAnyHeader()
+.AllowAnyMethod()
+.AllowCredentials());
+});
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -31,6 +40,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
+
+app.UseCors("React");
+
 app.MapControllers();
 
 app.Run();

@@ -11,5 +11,7 @@ namespace GarageManagementSystem.Application.Interfaces
     Task<Vehicle?> GetVehicleByIdAsync(int vehicleId);
 
     Task<Vehicle?> GetVehicleByIdAndCustomerIdAsync(int vehicleId, int customerId);
+
+    Task<IEnumerable<Vehicle>> GetAllVehiclesAsync();
   }
 }

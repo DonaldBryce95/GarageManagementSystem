@@ -23,6 +23,11 @@ namespace GarageManagementSystem.Infrastructure.Repositories
       return vehicle;
     }
 
+    public async Task<IEnumerable<Vehicle>> GetAllVehiclesAsync()
+    {
+      return await _dbContext.Vehicles.Include(v => v.Customer).ToListAsync();
+    }
+
     public async Task<Vehicle?> GetVehicleByIdAndCustomerIdAsync(int vehicleId, int customerId)
     {
       return await _dbContext.Vehicles.FirstOrDefaultAsync(v => v.VehicleId == vehicleId && v.CustomerId == customerId);

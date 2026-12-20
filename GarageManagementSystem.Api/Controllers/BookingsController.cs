@@ -36,6 +36,14 @@ namespace GarageManagementSystem.Api.Controllers
       return booking;
     }
 
+    [HttpGet("{vehicleId}/bookings")]
+    public async Task<ActionResult<IEnumerable<BookingDto>>> GetBookingsByVehicleId(int vehicleId)
+    {
+      var bookings = await _bookingService.GetBookingsByVehicleIdAsync(vehicleId);
+
+      return Ok(bookings);
+    }
+
     [HttpPost("{customerId}/{vehicleId}/{mechanicId}/book")]
     public async Task<ActionResult<BookingDto>> CreateBooking(int customerId, int vehicleId, int mechanicId, [FromBody] CreateBookingDto createBookingDto)
     {

@@ -1,0 +1,68 @@
+
+.add-customer-page {
+  width: 100%;
+  min-height: 100vh;
+  color: #1f2937;
+}
+
+.add-customer-header {
+  text-align: left;
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.add-customer-header h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: #111827;
+}
+
+.add-customer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 500px;
+  width: 100%;
+  margin: 0 auto;
+  background-color: #ffffff;
+  padding: 28px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.add-customer-form label {
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.add-customer-form input {
+  padding: 11px 12px;
+  margin-bottom: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.add-customer-form input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.add-customer-form button {
+  align-self: flex-start;
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.add-customer-form button:hover {
+  background-color: #1d4ed8;
+}

@@ -15,6 +15,14 @@ namespace GarageManagementSystem.Api.Controllers
       _customerService = customerService;
     }
 
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<CustomerDto>>> GetAllCustomers()
+    {
+      var customers = await _customerService.GetAllCustomersAsync();
+
+      return Ok(customers);
+    }
+
     [HttpGet("{customerId}")]
     public async Task<ActionResult<CustomerDto>> GetCustomerById(int customerId)
     {

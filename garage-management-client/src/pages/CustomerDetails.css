@@ -1,0 +1,93 @@
+.customer-details-page {
+  width: 100%;
+  min-height: 100vh;
+  color: #1f2937;
+}
+
+/* Header */
+.customer-details-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.customer-details-header h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: #111827;
+}
+
+.customer-details-header button {
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.customer-details-header button:hover {
+  background-color: #1d4ed8;
+}
+
+/* Customer card */
+.customer-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #ffffff;
+  padding: 20px 24px;
+  margin-bottom: 28px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+}
+
+.customer-card span,
+.vehicle-card span {
+  display: block;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 7px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.customer-card p,
+.vehicle-card p {
+  margin: 0;
+  color: #111827;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Vehicles */
+.customer-details-page h2 {
+  margin-bottom: 18px;
+  font-size: 22px;
+  color: #111827;
+}
+
+.vehicle-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #ffffff;
+  padding: 20px 24px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vehicle-card:hover {
+  border-color: #93c5fd;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}

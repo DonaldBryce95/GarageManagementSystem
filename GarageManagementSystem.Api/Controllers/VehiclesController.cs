@@ -15,6 +15,14 @@ namespace GarageManagementSystem.Api.Controllers
       _vehicleService = vehicleService;
     }
 
+    [HttpGet]
+    public async Task<ActionResult<VehicleDto>> GetVehicles()
+    {
+      var vehicles = await _vehicleService.GetAllVehiclesAsync();
+
+      return Ok(vehicles);
+    }
+
     [HttpGet("{vehicleId}")]
     public async Task<ActionResult<VehicleDto>> GetVehicleById(int vehicleId)
     {

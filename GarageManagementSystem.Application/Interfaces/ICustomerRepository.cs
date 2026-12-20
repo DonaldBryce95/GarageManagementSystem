@@ -9,5 +9,7 @@ namespace GarageManagementSystem.Application.Interfaces
     Task<Customer> UpdateCustomerAsync(Customer customer);
 
     Task<Customer?> GetCustomerByIdAsync(int customerId);
+
+    Task<IEnumerable<Customer>> GetAllCustomersAsync();
   }
 }

@@ -11,5 +11,7 @@ namespace GarageManagementSystem.Application.Dtos
     public string? Email { get; set; }
 
     public string PhoneNumber { get; set; } = string.Empty;
+
+    public List<VehicleDto> Vehicles { get; set; } = [];
   }
 }

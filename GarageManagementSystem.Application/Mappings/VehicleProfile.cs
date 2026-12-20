@@ -8,7 +8,7 @@ namespace GarageManagementSystem.Application.Mappings
   {
     public VehicleProfile()
     {
-      CreateMap<Vehicle, VehicleDto>();
+      CreateMap<Vehicle, VehicleDto>().ForMember(dest => dest.FirstName, opt => opt.MapFrom(src => src.Customer!.FirstName)).ForMember(dest => dest.LastName, opt => opt.MapFrom(src => src.Customer!.LastName));
 
       CreateMap<CreateVehicleDto, Vehicle>();
 

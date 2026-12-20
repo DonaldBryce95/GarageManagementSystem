@@ -9,5 +9,7 @@ namespace GarageManagementSystem.Application.Interfaces
     Task<BookingDto> CreateBookingAsync(int customerId, int vehicleId, int mechanicId, CreateBookingDto createBookingDto);
 
     Task<BookingDto?> GetBookingByIdAsync(int bookingId);
+
+    Task<IEnumerable<BookingDto>> GetBookingsByVehicleIdAsync(int vehicleId);
   }
 }
