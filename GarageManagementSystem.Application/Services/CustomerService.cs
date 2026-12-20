@@ -1,3 +1,4 @@
+using System.Security;
 using AutoMapper;
 using GarageManagementSystem.Application.Dtos;
 using GarageManagementSystem.Application.Interfaces;
@@ -32,6 +33,13 @@ namespace GarageManagementSystem.Application.Services
       var newCustomer = await _customerRepository.AddCustomerAsync(customer);
 
       return _mapper.Map<CustomerDto>(newCustomer);
+    }
+
+    public async Task<IEnumerable<CustomerDto>> GetAllCustomersAsync()
+    {
+      var customers = await _customerRepository.GetAllCustomersAsync();
+
+      return _mapper.Map<IEnumerable<CustomerDto>>(customers);
     }
 
     public async Task<CustomerDto?> GetCustomerByIdAsync(int customerId)

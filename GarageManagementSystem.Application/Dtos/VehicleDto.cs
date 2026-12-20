@@ -11,5 +11,9 @@ namespace GarageManagementSystem.Application.Dtos
     public string Model { get; set; } = string.Empty;
 
     public string RegistrationNumber { get; set; } = string.Empty;
+
+    public string FirstName { get; set; } = string.Empty;
+
+    public string LastName { get; set; } = string.Empty;
   }
 }

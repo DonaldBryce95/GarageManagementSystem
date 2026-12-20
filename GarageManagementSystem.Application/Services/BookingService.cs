@@ -141,5 +141,14 @@ namespace GarageManagementSystem.Application.Services
 
       return _mapper.Map<IEnumerable<BookingDto>>(bookings);
     }
+
+    public async Task<IEnumerable<BookingDto>> GetBookingsByVehicleIdAsync(int vehicleId)
+    {
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(vehicleId);
+
+      var bookings = await _bookingRepository.GetBookingsByVehicleIdAsync(vehicleId);
+
+      return _mapper.Map<IEnumerable<BookingDto>>(bookings);
+    }
   }
 }

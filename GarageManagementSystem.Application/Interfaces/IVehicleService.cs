@@ -9,5 +9,7 @@ namespace GarageManagementSystem.Application.Interfaces
     Task<VehicleDto> UpdateVehicleAsync(int vehicleId, UpdateVehicleDto updateVehicleDto);
 
     Task<VehicleDto?> GetVehicleByIdAsync(int vehicleId);
+
+    Task<IEnumerable<VehicleDto>> GetAllVehiclesAsync();
   }
 }
