@@ -142,6 +142,23 @@ namespace GarageManagementSystem.Application.Services
       return _mapper.Map<IEnumerable<BookingDto>>(bookings);
     }
 
+    public async Task<IEnumerable<WeeklyBookingDto>> GetBookingsByWeekAsync(DateTime startDate)
+    {
+      if (startDate == default)
+      {
+        throw new ArgumentException("A valid date must be provided.");
+      }
+
+      if (startDate.DayOfWeek != DayOfWeek.Monday)
+      {
+        throw new ArgumentException("Weekly schedule must start from monday.");
+      }
+
+      var bookings = await _bookingRepository.GetBookingsByWeekAsync(startDate.Date);
+
+      return _mapper.Map<IEnumerable<WeeklyBookingDto>>(bookings);
+    }
+
     public async Task<IEnumerable<BookingDto>> GetBookingsByVehicleIdAsync(int vehicleId)
     {
       ArgumentOutOfRangeException.ThrowIfNegativeOrZero(vehicleId);
