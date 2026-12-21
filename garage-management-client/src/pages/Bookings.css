@@ -51,8 +51,26 @@
 
 .booking-legend {
   display: flex;
+  align-items: center;
   gap: 25px;
   margin-bottom: 20px;
+}
+
+.create-booking-button {
+  margin-left: auto;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 6px;
+  background-color: #2563eb;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.create-booking-button:hover {
+  background-color: #1d4ed8;
 }
 
 .booking-legend div {
@@ -180,6 +198,7 @@
 
 .booking-area {
   position: relative;
+  width: 100%;
   height: 110px;
 }
 

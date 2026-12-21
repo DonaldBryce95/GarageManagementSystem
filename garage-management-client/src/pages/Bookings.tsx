@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import "./Bookings.css"
 
 type Booking = {
@@ -7,7 +8,7 @@ type Booking = {
   firstName: string
   lastName: string
   appointmentDate: string
-  endDate: string
+  endDateTime: string
   bookingType: BookingType
   bookingStatus: BookingStatus
 }
@@ -60,18 +61,13 @@ function getDateKey(date: Date) {
   return `${year}-${month}-${day}`
 }
 
-function formatTime(dateString: string) {
-  return new Date(dateString).toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit"
-  })
-}
-
 function Bookings() {
   const [bookings, setBookings] = useState<Booking[]>([])
   const [bookingError, setBookingError] = useState("")
   const [mechanics, setMechanics] = useState<Mechanic[]>([])
   const [mechanicError, setMechanicError] = useState("")
+
+  const navigate = useNavigate()
 
   const [startDate, setStartDate] = useState(() => {
     const date = new Date()
@@ -101,7 +97,9 @@ function Bookings() {
 
         const data = await response.json()
         setBookings(data)
-      } catch {
+      } 
+      catch 
+      {
         setBookingError("Unable to connect to server.")
       }
     }
@@ -123,7 +121,9 @@ function Bookings() {
 
         const data = await response.json()
         setMechanics(data)
-      } catch {
+      } 
+      catch 
+      {
         setMechanicError("Unable to connect to server.")
       }
     }
@@ -173,13 +173,21 @@ function Bookings() {
 
   const getBookingPosition = (booking: Booking) => {
     const start = new Date(booking.appointmentDate)
-    const end = new Date(booking.endDate)
+    const end = new Date(booking.endDateTime)
 
     const startMinutes =
       (start.getHours() - workingHours.start) * 60 + start.getMinutes()
 
     const durationMinutes =
       (end.getTime() - start.getTime()) / 60000
+
+      console.log({
+      appointment: booking.appointmentDate,
+      end: booking.endDateTime,
+      startHours: start.getHours(),
+      startMinutes,
+      durationMinutes
+    })
 
     const totalMinutes =
       (workingHours.end - workingHours.start) * 60
@@ -230,6 +238,13 @@ function Bookings() {
           <span className="legend-colour repair-colour"></span>
           Repair
         </div>
+
+        <button 
+        className="create-booking-button"
+        onClick={() => navigate(`/bookings/create`)}
+        >
+          Create Booking
+        </button>
       </div>
 
       {bookingError && <p className="booking-error">{bookingError}</p>}
@@ -301,16 +316,7 @@ function Bookings() {
                             }`}
                             style={getBookingPosition(booking)}
                             title={`${getBookingTypeName(booking.bookingType)} - ${booking.firstName} ${booking.lastName} - ${getBookingStatusName(booking.bookingStatus)}`}
-                          >
-                            <strong>
-                              {booking.firstName} {booking.lastName}
-                            </strong>
-
-                            <span>
-                              {formatTime(booking.appointmentDate)} –{" "}
-                              {formatTime(booking.endDate)}
-                            </span>
-                          </div>
+                          />
                         ))}
                       </div>
                     </div>
