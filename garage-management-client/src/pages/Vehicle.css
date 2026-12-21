@@ -53,3 +53,36 @@
   font-size: 15px;
   font-weight: 500;
 }
+
+.edit-vehicle-button {
+  margin-right: -100px;
+  background-color: #059669;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+}
+
+.edit-vehicle-button:hover {
+  background-color: #047857;
+}
+
+.vehicle-bookings-button {
+  background-color: #2563eb;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+}
+
+.vehicle-bookings-button:hover {
+  background-color: #1d4ed8;
+}

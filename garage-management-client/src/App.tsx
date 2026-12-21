@@ -9,6 +9,7 @@ import Sidebar from "./components/Sidebar"
 import "./App.css"
 import Bookings from "./pages/Bookings"
 import EditCustomer from "./pages/EditCustomer"
+import EditVehicle from "./pages/EditVehicle"
 
 
 function App() {
@@ -25,6 +26,7 @@ function App() {
         <Route path="/vehicles/:vehicleId/bookings" element={<VehicleBookings />} />
         <Route path="/bookings" element={<Bookings />} />
         <Route path="/customers/:customerId/edit" element={<EditCustomer />} />
+        <Route path="/vehicles/:vehicleId/edit" element={<EditVehicle />} />
       </Routes>
       </main>
     </BrowserRouter>

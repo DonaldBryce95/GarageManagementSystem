@@ -1,0 +1,75 @@
+.edit-vehicle-page {
+  width: 100%;
+  min-height: 100vh;
+  color: #1f2937;
+}
+
+.edit-vehicle-page h1 {
+  margin: 0 0 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: #111827;
+}
+
+.edit-vehicle-form {
+  max-width: 650px;
+  margin: 0 auto;
+  background-color: #ffffff;
+  padding: 28px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.edit-vehicle-form div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.edit-vehicle-form label {
+  color: #374151;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.edit-vehicle-form input {
+  padding: 11px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #111827;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.edit-vehicle-form input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.edit-vehicle-form button {
+  align-self: flex-end;
+  background-color: #059669;
+  color: white;
+  border: none;
+  padding: 11px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+}
+
+.edit-vehicle-form button:hover {
+  background-color: #047857;
+}
+
+.edit-vehicle-page h1 {
+  text-align: left;
+}
