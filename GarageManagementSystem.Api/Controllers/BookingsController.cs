@@ -23,6 +23,14 @@ namespace GarageManagementSystem.Api.Controllers
       return Ok(bookings);
     }
 
+    [HttpGet("weekly")]
+    public async Task<ActionResult<IEnumerable<WeeklyBookingDto>>> GetWeeklyBookings(DateTime startDate)
+    {
+      var bookings = await _bookingService.GetBookingsByWeekAsync(startDate);
+
+      return Ok(bookings);
+    }
+
     [HttpGet("{bookingId}")]
     public async Task<ActionResult<BookingDto>> GetBookingById(int bookingId)
     {

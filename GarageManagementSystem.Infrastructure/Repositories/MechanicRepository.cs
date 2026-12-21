@@ -14,6 +14,20 @@ namespace GarageManagementSystem.Infrastructure.Repositories
       _dbContext = dbContext;
     }
 
+    public async Task<Mechanic> AddMechanicAsync(Mechanic mechanic)
+    {
+      await _dbContext.Mechanics.AddAsync(mechanic);
+
+      await _dbContext.SaveChangesAsync();
+
+      return mechanic;
+    }
+
+    public async Task<IEnumerable<Mechanic>> GetAllMechanicsAsync()
+    {
+      return await _dbContext.Mechanics.ToListAsync();
+    }
+
     public async Task<Mechanic?> GetMechanicByIdAsync(int mechanicId)
     {
       return await _dbContext.Mechanics.FirstOrDefaultAsync(m => m.MechanicId == mechanicId);
