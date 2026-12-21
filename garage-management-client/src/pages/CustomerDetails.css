@@ -22,7 +22,23 @@
   color: #111827;
 }
 
-.customer-details-header button {
+.customer-details-header .edit-customer-button {
+  background-color: #059669;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+}
+
+.customer-details-header .edit-customer-button:hover {
+  background-color: #047857;
+}
+
+.customer-details-header .add-customer-button {
   background-color: #2563eb;
   color: white;
   border: none;
@@ -32,8 +48,15 @@
   font-size: 14px;
 }
 
-.customer-details-header button:hover {
+.customer-details-header .add-customer-button:hover {
   background-color: #1d4ed8;
+}
+
+.customer-details-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
 }
 
 /* Customer card */

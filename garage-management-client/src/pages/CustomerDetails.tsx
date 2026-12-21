@@ -71,11 +71,21 @@ function CustomerDetails() {
           <div className="customer-details-header">
             <h1>Customer Details</h1>
 
-            <button
-              onClick={() => navigate(`/customers/${customerId}/vehicles/add`)}
-            >
-              Add Vehicle
-            </button>
+            <div className="customer-details-actions">
+              <button
+                className="edit-customer-button"
+                onClick={() => navigate(`/customers/${customerId}/edit`)}
+              >
+                Edit Customer
+              </button>
+
+              <button
+                className="add-customer-button"
+                onClick={() => navigate(`/customers/${customerId}/vehicles/add`)}
+              >
+                Add Vehicle
+              </button>
+            </div>
           </div>
 
           <div className="customer-card">
