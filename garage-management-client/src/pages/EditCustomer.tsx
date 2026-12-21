@@ -1,6 +1,6 @@
 import { useEffect, useState, type SubmitEvent } from "react"
 import { useParams, useNavigate } from "react-router-dom"
-import "./EditCustomer.css"
+import './EditCustomer.css'
 
 type Customer = {
   customerId: number

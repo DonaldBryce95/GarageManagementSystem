@@ -62,7 +62,6 @@ function Vehicle() {
       <div
         className="vehicle-list-card"
         key={vehicle.vehicleId}
-        onClick={() => navigate(`/vehicles/${vehicle.vehicleId}/bookings`)}
       >
         <div>
           <span>Customer</span>
@@ -78,6 +77,18 @@ function Vehicle() {
           <span>Registration Number</span>
           <p>{vehicle.registrationNumber}</p>
         </div>
+        <button
+          className="edit-vehicle-button"
+          onClick={() => navigate(`/vehicles/${vehicle.vehicleId}/edit`)}
+        >
+          Edit Vehicle
+        </button>
+        <button
+          className="vehicle-bookings-button"
+          onClick={() => navigate(`/vehicles/${vehicle.vehicleId}/bookings`)}
+        >
+          Bookings
+        </button>
       </div>
     ))}
   </div>
