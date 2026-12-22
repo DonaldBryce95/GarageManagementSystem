@@ -25,7 +25,7 @@ namespace GarageManagementSystem.Infrastructure.Repositories
 
     public async Task<IEnumerable<Mechanic>> GetAllMechanicsAsync()
     {
-      return await _dbContext.Mechanics.ToListAsync();
+      return await _dbContext.Mechanics.Include(m => m.Bookings).ToListAsync();
     }
 
     public async Task<Mechanic?> GetMechanicByIdAsync(int mechanicId)

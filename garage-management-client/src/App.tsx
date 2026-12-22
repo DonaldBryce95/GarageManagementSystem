@@ -11,6 +11,7 @@ import Bookings from "./pages/Bookings"
 import EditCustomer from "./pages/EditCustomer"
 import EditVehicle from "./pages/EditVehicle"
 import CreateBooking from "./pages/CreateBooking"
+import Mechanic from "./pages/Mechanic"
 
 
 function App() {
@@ -29,6 +30,7 @@ function App() {
         <Route path="/customers/:customerId/edit" element={<EditCustomer />} />
         <Route path="/vehicles/:vehicleId/edit" element={<EditVehicle />} />
         <Route path="/bookings/create" element={<CreateBooking />} />
+        <Route path="/mechanics" element={<Mechanic />} />
       </Routes>
       </main>
     </BrowserRouter>

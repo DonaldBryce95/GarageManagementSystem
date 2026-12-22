@@ -7,5 +7,7 @@ namespace GarageManagementSystem.Application.Dtos
     public string FirstName { get; set; } = string.Empty;
     
     public string LastName { get; set; } = string.Empty;
+
+    public List<BookingDto> Bookings { get; set; } = [];
   }
 }
