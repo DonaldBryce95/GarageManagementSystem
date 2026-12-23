@@ -2,6 +2,8 @@ using AutoMapper;
 using GarageManagementSystem.Application.Dtos;
 using GarageManagementSystem.Application.Interfaces;
 using GarageManagementSystem.Domain.Entities;
+using MassTransit;
+using GarageManagementSystem.Application.Events;
 
 namespace GarageManagementSystem.Application.Services
 {
@@ -15,15 +17,21 @@ namespace GarageManagementSystem.Application.Services
 
     private readonly IMechanicRepository _mechanicRepository;
 
+    private readonly IMechanicTaskRepository _mechanicTaskRepository;
+
     private readonly IMapper _mapper;
 
-    public BookingService(IBookingRepository bookingRepository, ICustomerRepository customerRepository, IVehicleRepository vehicleRepository, IMechanicRepository mechanicRepository, IMapper mapper)
+    private readonly IPublishEndpoint _publishEndpoint;
+
+    public BookingService(IBookingRepository bookingRepository, ICustomerRepository customerRepository, IVehicleRepository vehicleRepository, IMechanicRepository mechanicRepository, IMechanicTaskRepository mechanicTaskRepository, IMapper mapper, IPublishEndpoint publishEndpoint)
     {
       _bookingRepository = bookingRepository;
       _customerRepository = customerRepository;
       _vehicleRepository = vehicleRepository;
       _mechanicRepository = mechanicRepository;
+      _mechanicTaskRepository = mechanicTaskRepository;
       _mapper = mapper;
+      _publishEndpoint = publishEndpoint;
     }
 
     public async Task<BookingDto> CreateBookingAsync(int customerId, int vehicleId, int mechanicId, CreateBookingDto createBookingDto)
@@ -166,6 +174,38 @@ namespace GarageManagementSystem.Application.Services
       var bookings = await _bookingRepository.GetBookingsByVehicleIdAsync(vehicleId);
 
       return _mapper.Map<IEnumerable<BookingDto>>(bookings);
+    }
+
+    public async Task<MechanicTaskDto> SendMechanicTaskAsync(int bookingId)
+    {
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(bookingId);
+
+      var booking = await _bookingRepository.GetBookingByIdAsync(bookingId);
+
+      if(booking is null)
+      {
+        throw new KeyNotFoundException($"BookingID: {bookingId} was not found.");
+      }
+
+      var task = await _mechanicTaskRepository.GetTaskByBookingIdAsync(bookingId);
+
+      if(task is not null)
+      {
+        throw new InvalidOperationException("A task already exists for this booking.");
+      }
+
+      var mechanicTask = new MechanicTask
+      {
+        BookingId = booking.BookingId,
+        MechanicId = booking.MechanicId,
+        Status = MechanicTaskStatus.Pending
+      };
+
+      await _mechanicTaskRepository.SaveAsync(mechanicTask);
+
+      await _publishEndpoint.Publish(new MechanicTaskCreated(mechanicTask.MechanicTaskId, mechanicTask.BookingId, mechanicTask.MechanicId));
+
+      return _mapper.Map<MechanicTaskDto>(mechanicTask);
     }
   }
 }

@@ -20,6 +20,7 @@ namespace GarageManagementSystem.Api.Exceptions
       {
         ArgumentException => StatusCodes.Status400BadRequest,
         InvalidOperationException => StatusCodes.Status409Conflict,
+        KeyNotFoundException => StatusCodes.Status404NotFound,
         _ => StatusCodes.Status500InternalServerError
       };
 

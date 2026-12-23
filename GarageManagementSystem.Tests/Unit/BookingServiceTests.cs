@@ -1,8 +1,10 @@
 using AutoMapper;
 using GarageManagementSystem.Application.Dtos;
+using GarageManagementSystem.Application.Events;
 using GarageManagementSystem.Application.Interfaces;
 using GarageManagementSystem.Application.Services;
 using GarageManagementSystem.Domain.Entities;
+using MassTransit;
 using Moq;
 using Shouldly;
 
@@ -18,7 +20,11 @@ namespace GarageManagementSystem.Tests.Unit
 
     private readonly Mock<IMechanicRepository> _mechanicRepositoryMock;
 
+    private readonly Mock<IMechanicTaskRepository> _mechanicTaskRepositoryMock;
+
     private readonly Mock<IMapper> _mapperMock;
+
+    private readonly Mock<IPublishEndpoint> _publishEndpointMock;
 
     private readonly BookingService _bookingService;
 
@@ -28,9 +34,11 @@ namespace GarageManagementSystem.Tests.Unit
       _customerRepositoryMock = new Mock<ICustomerRepository>();
       _vehicleRepositoryMock = new Mock<IVehicleRepository>();
       _mechanicRepositoryMock = new Mock<IMechanicRepository>();
+      _mechanicTaskRepositoryMock = new Mock<IMechanicTaskRepository>();
       _mapperMock = new Mock<IMapper>();
+      _publishEndpointMock = new Mock<IPublishEndpoint>();
 
-      _bookingService = new BookingService(_bookingRepositoryMock.Object, _customerRepositoryMock.Object, _vehicleRepositoryMock.Object, _mechanicRepositoryMock.Object, _mapperMock.Object);
+      _bookingService = new BookingService(_bookingRepositoryMock.Object, _customerRepositoryMock.Object, _vehicleRepositoryMock.Object, _mechanicRepositoryMock.Object, _mechanicTaskRepositoryMock.Object, _mapperMock.Object, _publishEndpointMock.Object);
     }
 
     [Fact]
@@ -687,6 +695,107 @@ namespace GarageManagementSystem.Tests.Unit
       _bookingRepositoryMock.Verify(x => x.GetBookingsByDateAsync(appointmentDate), Times.Once);
 
       _mapperMock.Verify(x => x.Map<IEnumerable<BookingDto>>(bookings), Times.Once);
+    }
+
+    [Fact]
+    public async Task SendMechanicTaskAsync_ShouldThrowArgumentOutOfRangeException_WhenBookingIdIsNegative()
+    {
+      int bookingId = -42;
+
+      await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => _bookingService.SendMechanicTaskAsync(bookingId));
+
+      _bookingRepositoryMock.Verify(x => x.GetBookingByIdAsync(bookingId), Times.Never);
+
+      _mechanicTaskRepositoryMock.Verify(x => x.GetTaskByBookingIdAsync(bookingId), Times.Never);
+
+      _mechanicTaskRepositoryMock.Verify(x => x.SaveAsync(It.IsAny<MechanicTask>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task SendMechanicTaskAsync_ShouldThrowKeyNotFoundException_WhenBookingDoesNotExist()
+    {
+      int bookingId = 1;
+
+      _bookingRepositoryMock.Setup(x => x.GetBookingByIdAsync(bookingId)).ReturnsAsync((Booking?) null);
+
+      await Assert.ThrowsAsync<KeyNotFoundException>(() => _bookingService.SendMechanicTaskAsync(bookingId));
+
+      _bookingRepositoryMock.Verify(x => x.GetBookingByIdAsync(bookingId), Times.Once);
+
+      _mechanicTaskRepositoryMock.Verify(x => x.GetTaskByBookingIdAsync(bookingId), Times.Never);
+
+      _mechanicTaskRepositoryMock.Verify(x => x.SaveAsync(It.IsAny<MechanicTask>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task SendMechanicTaskAsync_ShouldInvalidOperationException_WhenMechanicTaskAlreadyExists()
+    {
+      var booking = new Booking
+      {
+        BookingId = 1
+      };
+
+      var mechanicTask = new MechanicTask
+      {
+        MechanicTaskId = 1,
+        BookingId = 1,
+        MechanicId = 1
+      };
+
+      _bookingRepositoryMock.Setup(x => x.GetBookingByIdAsync(booking.BookingId)).ReturnsAsync(booking);
+
+      _mechanicTaskRepositoryMock.Setup(x => x.GetTaskByBookingIdAsync(booking.BookingId)).ReturnsAsync(mechanicTask);
+
+      await Assert.ThrowsAsync<InvalidOperationException>(() => _bookingService.SendMechanicTaskAsync(booking.BookingId));
+
+      _bookingRepositoryMock.Verify(x => x.GetBookingByIdAsync(booking.BookingId), Times.Once);
+
+      _mechanicTaskRepositoryMock.Verify(x => x.GetTaskByBookingIdAsync(booking.BookingId), Times.Once);
+
+      _mechanicTaskRepositoryMock.Verify(x => x.SaveAsync(It.IsAny<MechanicTask>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task SendMechanicTaskAsync_ShouldSaveTaskAndPublishEvent_WhenDataIsValid()
+    {
+      var booking = new Booking
+      {
+        BookingId = 1,
+        MechanicId = 1,
+        VehicleId = 1,
+        BookingStatus = BookingStatus.Pending,
+        BookingType = BookingType.Service
+      };
+
+      var mechanicTaskDto = new MechanicTaskDto
+      {
+        MechanicTaskId = 1,
+        BookingId = 1,
+        MechanicId = 1,
+        Status = MechanicTaskStatus.Pending
+      };
+
+      _bookingRepositoryMock.Setup(x => x.GetBookingByIdAsync(booking.BookingId)).ReturnsAsync(booking);
+
+      _mechanicTaskRepositoryMock.Setup(x => x.GetTaskByBookingIdAsync(booking.BookingId)).ReturnsAsync((MechanicTask?) null);
+
+      _mapperMock.Setup(x => x.Map<MechanicTaskDto>(It.IsAny<MechanicTask>())).Returns(mechanicTaskDto);
+
+      _mechanicTaskRepositoryMock.Setup(x => x.SaveAsync(It.IsAny<MechanicTask>())).Callback<MechanicTask>(mt => mt.MechanicTaskId = 1).Returns(Task.CompletedTask);
+
+      var result = await _bookingService.SendMechanicTaskAsync(booking.BookingId);
+
+      result.BookingId.ShouldBe(booking.BookingId);
+      result.MechanicId.ShouldBe(booking.MechanicId);
+      result.Status.ShouldBe(MechanicTaskStatus.Pending);
+
+      _bookingRepositoryMock.Verify(x => x.GetBookingByIdAsync(booking.BookingId), Times.Once);
+
+      _mechanicTaskRepositoryMock.Verify(x => x.GetTaskByBookingIdAsync(booking.BookingId), Times.Once);
+
+      _mechanicTaskRepositoryMock.Verify(x => x.SaveAsync(It.Is<MechanicTask>(mt => mt.BookingId == booking.BookingId && mt.MechanicId == booking.MechanicId && mt.Status == MechanicTaskStatus.Pending)), Times.Once);
+
+      _publishEndpointMock.Verify(x => x.Publish(It.Is<MechanicTaskCreated>(e => e.MechanicTaskId == mechanicTaskDto.MechanicTaskId && e.BookingId == booking.BookingId && e.MechanicId == booking.MechanicId), It.IsAny<CancellationToken>()), Times.Once);
     }
   }
 }

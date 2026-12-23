@@ -28,5 +28,7 @@ namespace GarageManagementSystem.Domain.Entities
     public DateTime EndDateTime => AppointmentDate + Duration;
 
     public ICollection<BookingPart> BookingParts { get; set; } = new List<BookingPart>();
+
+    public ICollection<MechanicTask> MechanicTasks { get; set; } = new List<MechanicTask>();
   }
 }

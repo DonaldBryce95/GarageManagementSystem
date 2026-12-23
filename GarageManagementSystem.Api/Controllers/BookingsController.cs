@@ -59,5 +59,13 @@ namespace GarageManagementSystem.Api.Controllers
 
       return CreatedAtAction(nameof(GetBookingById), new { bookingId = booking.BookingId}, booking);
     }
+
+    [HttpPost("{bookingId}/tasks")]
+    public async Task<ActionResult<MechanicTaskDto>> SendTask(int bookingId)
+    {
+      var task = await _bookingService.SendMechanicTaskAsync(bookingId);
+
+      return StatusCode(StatusCodes.Status201Created, task);
+    }
   }
 }
