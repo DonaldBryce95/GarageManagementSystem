@@ -1,5 +1,6 @@
 using GarageManagementSystem.Application.Dtos;
 using GarageManagementSystem.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GarageManagementSystem.Api.Controllers
@@ -15,6 +16,7 @@ namespace GarageManagementSystem.Api.Controllers
       _vehicleService = vehicleService;
     }
 
+    [Authorize(Roles = "Admin, Staff, Mechanic")]
     [HttpGet]
     public async Task<ActionResult<VehicleDto>> GetVehicles()
     {
@@ -23,6 +25,7 @@ namespace GarageManagementSystem.Api.Controllers
       return Ok(vehicles);
     }
 
+    [Authorize(Roles = "Admin, Staff, Mechanic")]
     [HttpGet("{vehicleId}")]
     public async Task<ActionResult<VehicleDto>> GetVehicleById(int vehicleId)
     {
@@ -36,6 +39,7 @@ namespace GarageManagementSystem.Api.Controllers
       return Ok(vehicle);
     }
 
+    [Authorize(Roles = "Admin, Staff")]
     [HttpPost("{customerId}/vehicles")]
     public async Task<ActionResult<VehicleDto>> AddVehicle(int customerId, CreateVehicleDto createVehicleDto)
     {
@@ -44,6 +48,7 @@ namespace GarageManagementSystem.Api.Controllers
       return CreatedAtAction(nameof(GetVehicleById), new { vehicleId = vehicle.VehicleId}, vehicle);
     }
 
+    [Authorize(Roles = "Admin, Staff")]
     [HttpPut("{vehicleId}")]
     public async Task<ActionResult<VehicleDto>> UpdateVehicle(int vehicleId, UpdateVehicleDto updateVehicleDto)
     {

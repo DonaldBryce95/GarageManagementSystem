@@ -1,11 +1,13 @@
 using GarageManagementSystem.Application.Dtos;
 using GarageManagementSystem.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GarageManagementSystem.Api.Controllers
 {
   [ApiController]
   [Route("api/[controller]")]
+  [Authorize(Roles = "Admin, Staff")]
   public class CustomersController : ControllerBase
   {
     private readonly ICustomerService _customerService;
