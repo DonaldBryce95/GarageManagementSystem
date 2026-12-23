@@ -1,5 +1,6 @@
 using GarageManagementSystem.Application.Dtos;
 using GarageManagementSystem.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GarageManagementSystem.Api.Controllers
@@ -15,6 +16,7 @@ namespace GarageManagementSystem.Api.Controllers
       _bookingService = bookingService;
     }
 
+    [Authorize(Roles = "Admin, Staff, Mechanic")]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<BookingDto>>> GetAllBookings(DateTime date)
     {
@@ -23,6 +25,7 @@ namespace GarageManagementSystem.Api.Controllers
       return Ok(bookings);
     }
 
+    [Authorize(Roles = "Admin, Staff, Mechanic")]
     [HttpGet("weekly")]
     public async Task<ActionResult<IEnumerable<WeeklyBookingDto>>> GetWeeklyBookings(DateTime startDate)
     {
@@ -31,6 +34,7 @@ namespace GarageManagementSystem.Api.Controllers
       return Ok(bookings);
     }
 
+    [Authorize(Roles = "Admin, Staff, Mechanic")]
     [HttpGet("{bookingId}")]
     public async Task<ActionResult<BookingDto>> GetBookingById(int bookingId)
     {
@@ -44,6 +48,7 @@ namespace GarageManagementSystem.Api.Controllers
       return booking;
     }
 
+    [Authorize(Roles = "Admin, Staff, Mechanic")]
     [HttpGet("{vehicleId}/bookings")]
     public async Task<ActionResult<IEnumerable<BookingDto>>> GetBookingsByVehicleId(int vehicleId)
     {

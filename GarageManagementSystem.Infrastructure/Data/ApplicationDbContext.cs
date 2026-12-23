@@ -1,9 +1,11 @@
 using GarageManagementSystem.Domain.Entities;
+using GarageManagementSystem.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace GarageManagementSystem.Infrastructure.Data
 {
-  public class ApplicationDbContext : DbContext
+  public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
   {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
     {
@@ -53,6 +55,8 @@ namespace GarageManagementSystem.Infrastructure.Data
       modelBuilder.Entity<Booking>().Ignore(b => b.EndDateTime);
 
       modelBuilder.Entity<MechanicTask>().HasIndex(mt => mt.BookingId).IsUnique();
+
+      modelBuilder.Entity<ApplicationUser>().HasOne<Mechanic>().WithOne().HasForeignKey<ApplicationUser>(a => a.MechanicId).OnDelete(DeleteBehavior.Restrict);
     }
   }
 }

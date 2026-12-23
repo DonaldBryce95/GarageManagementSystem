@@ -7,6 +7,10 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+using Microsoft.IdentityModel.Tokens;
 
 namespace GarageManagementSystem.Tests.Integration
 {
@@ -23,6 +27,10 @@ namespace GarageManagementSystem.Tests.Integration
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
       builder.UseEnvironment("Testing");
+
+      builder.UseSetting("Jwt:Secret", "GarageTestSecretKey12345678901234567890");
+      builder.UseSetting("Jwt:Issuer", "GarageManagementSystem");
+      builder.UseSetting("Jwt:Audience", "GarageManagementSystemClient");
 
       builder.UseSetting("RabbitMQ:Host", "localhost");
       builder.UseSetting("RabbitMQ:Port", "5673");
@@ -63,6 +71,32 @@ namespace GarageManagementSystem.Tests.Integration
       var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
       await db.Database.EnsureCreatedAsync();
+    }
+
+    public string GenerateJwtToken(string role)
+    {
+      var claims = new[]
+      {
+        new Claim(ClaimTypes.NameIdentifier, "test-user-id"),
+        new Claim(ClaimTypes.Email, "test@example.com"),
+        new Claim(ClaimTypes.Role, role)
+      };
+
+      var key = new SymmetricSecurityKey(
+        Encoding.UTF8.GetBytes("GarageTestSecretKey12345678901234567890"));
+
+      var credentials = new SigningCredentials(
+        key, SecurityAlgorithms.HmacSha256);
+
+      var token = new JwtSecurityToken(
+        issuer: "GarageManagementSystem",
+        audience: "GarageManagementSystemClient",
+        claims: claims,
+        expires: DateTime.UtcNow.AddMinutes(30),
+        signingCredentials: credentials
+      );
+
+      return new JwtSecurityTokenHandler().WriteToken(token);
     }
   }
 }

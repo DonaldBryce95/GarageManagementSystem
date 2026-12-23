@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using GarageManagementSystem.Domain.Entities;
 using Shouldly;
+using System.Net.Http.Headers;
 
 namespace GarageManagementSystem.Tests.Integration
 {
@@ -27,6 +28,10 @@ namespace GarageManagementSystem.Tests.Integration
 
       using var client = factory.CreateClient();
 
+      var token = factory.GenerateJwtToken("Staff");
+
+      client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
       var response = await client.GetAsync("api/bookings?date=2026-12-21");
 
       response.StatusCode.ShouldBe(System.Net.HttpStatusCode.OK);
@@ -45,6 +50,10 @@ namespace GarageManagementSystem.Tests.Integration
       await factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+
+      var token = factory.GenerateJwtToken("Staff");
+
+      client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
       var response = await client.GetAsync("api/bookings/999");
 
@@ -67,6 +76,10 @@ namespace GarageManagementSystem.Tests.Integration
       }
 
       using var client = factory.CreateClient();
+
+      var token = factory.GenerateJwtToken("Staff");
+
+      client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
       var response = await client.GetAsync("api/bookings/1");
 
@@ -104,6 +117,10 @@ namespace GarageManagementSystem.Tests.Integration
 
       using var client = factory.CreateClient();
 
+      var token = factory.GenerateJwtToken("Staff");
+
+      client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
       var response = await client.PostAsJsonAsync("api/bookings/1/1/1/book", createBookingDto);
 
       response.StatusCode.ShouldBe(System.Net.HttpStatusCode.Created);
@@ -137,6 +154,10 @@ namespace GarageManagementSystem.Tests.Integration
       }
 
       using var client = factory.CreateClient();
+
+      var token = factory.GenerateJwtToken("Staff");
+
+      client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
       var response = await client.PostAsync("/api/bookings/1/tasks", null);
 
@@ -178,6 +199,10 @@ namespace GarageManagementSystem.Tests.Integration
       }
 
       using var client = factory.CreateClient();
+
+      var token = factory.GenerateJwtToken("Staff");
+
+      client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
       var response = await client.PostAsync("/api/bookings/1/tasks", null);
 
@@ -228,6 +253,10 @@ namespace GarageManagementSystem.Tests.Integration
       await factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+
+      var token = factory.GenerateJwtToken("Staff");
+
+      client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
       var response = await client.PostAsync("/api/bookings/999/tasks", null);
 

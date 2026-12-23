@@ -1,3 +1,4 @@
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using GarageManagementSystem.Application.Dtos;
 using GarageManagementSystem.Infrastructure.Data;
@@ -17,6 +18,10 @@ namespace GarageManagementSystem.Tests.Integration
       await factory.InitializeDatabase();
 
       using var client = factory.CreateClient();
+
+      var token = factory.GenerateJwtToken("Staff");
+
+      client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
       var response = await client.GetAsync("api/customers/999");
 
@@ -38,6 +43,10 @@ namespace GarageManagementSystem.Tests.Integration
       }
 
       using var client = factory.CreateClient();
+
+      var token = factory.GenerateJwtToken("Staff");
+
+      client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
       var response = await client.GetAsync("api/customers/1");
 
@@ -76,6 +85,10 @@ namespace GarageManagementSystem.Tests.Integration
       };
 
       using var client = factory.CreateClient();
+      
+      var token = factory.GenerateJwtToken("Staff");
+
+      client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
       var response = await client.PostAsJsonAsync("api/customers", createCustomerDto);
 
@@ -117,6 +130,10 @@ namespace GarageManagementSystem.Tests.Integration
       };
 
       using var client = factory.CreateClient();
+
+      var token = factory.GenerateJwtToken("Staff");
+
+      client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
       var response = await client.PutAsJsonAsync("api/customers/1", updateCustomerDto);
 
