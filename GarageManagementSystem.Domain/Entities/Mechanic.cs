@@ -11,5 +11,7 @@ namespace GarageManagementSystem.Domain.Entities
     public string PhoneNumber { get; set; } = string.Empty;
 
     public ICollection<Booking> Bookings { get; set; } = new List<Booking>();
+
+    public ICollection<MechanicTask> MechanicTasks { get; set; } = new List<MechanicTask>();
   }
 }

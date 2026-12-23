@@ -3,6 +3,7 @@ using GarageManagementSystem.Application.Dtos;
 using GarageManagementSystem.Infrastructure.Data;
 using GarageManagementSystem.Tests.Integration.Helpers;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
 using GarageManagementSystem.Domain.Entities;
 using Shouldly;
 
@@ -119,6 +120,127 @@ namespace GarageManagementSystem.Tests.Integration
 
       response.Headers.Location.ShouldNotBeNull();
       response.Headers.Location.ToString().ShouldContain("api/bookings/");
+    }
+
+    [Fact]
+    public async Task SendTask_ReturnsCreatedAndPersistsMechanicTask()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      await factory.InitializeDatabase();
+
+      using(var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        await GarageDataSeeder.SeedAsync(db);
+      }
+
+      using var client = factory.CreateClient();
+
+      var response = await client.PostAsync("/api/bookings/1/tasks", null);
+
+      response.StatusCode.ShouldBe(System.Net.HttpStatusCode.Created);
+
+      var task = await response.Content.ReadFromJsonAsync<MechanicTaskDto>();
+
+      task.ShouldNotBeNull();
+      task.BookingId.ShouldBe(1);
+      task.MechanicId.ShouldBe(1);
+      task.MechanicTaskId.ShouldBeGreaterThan(0);
+      task.Status.ShouldBe(MechanicTaskStatus.Pending);
+
+      using (var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var savedTask = await db.MechanicTasks.FirstOrDefaultAsync(x => x.BookingId == 1);
+
+        savedTask.ShouldNotBeNull();
+        savedTask.BookingId.ShouldBe(1);
+        savedTask.MechanicId.ShouldBe(1);
+        savedTask.Status.ShouldBe(MechanicTaskStatus.Pending);
+      }
+    }
+
+    [Fact]
+    public async Task SendTask_ReturnsConflict_WhenTaskAlreadyExists()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      await factory.InitializeDatabase();
+
+      using(var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        await GarageDataSeeder.SeedAsync(db);
+      }
+
+      using var client = factory.CreateClient();
+
+      var response = await client.PostAsync("/api/bookings/1/tasks", null);
+
+      response.StatusCode.ShouldBe(System.Net.HttpStatusCode.Created);
+
+      var task = await response.Content.ReadFromJsonAsync<MechanicTaskDto>();
+
+      task.ShouldNotBeNull();
+      task.BookingId.ShouldBe(1);
+      task.MechanicId.ShouldBe(1);
+      task.MechanicTaskId.ShouldBeGreaterThan(0);
+      task.Status.ShouldBe(MechanicTaskStatus.Pending);
+
+      using (var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var savedTask = await db.MechanicTasks.FirstOrDefaultAsync(x => x.BookingId == 1);
+
+        savedTask.ShouldNotBeNull();
+        savedTask.BookingId.ShouldBe(1);
+        savedTask.MechanicId.ShouldBe(1);
+        savedTask.Status.ShouldBe(MechanicTaskStatus.Pending);
+      }
+
+      var response2 = await client.PostAsync("/api/bookings/1/tasks", null);
+
+      response2.StatusCode.ShouldBe(System.Net.HttpStatusCode.Conflict);
+
+      using (var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var savedTasks = await db.MechanicTasks.Where(x => x.BookingId == 1).ToListAsync();
+
+        savedTasks.Count.ShouldBe(1);
+        savedTasks[0].BookingId.ShouldBe(1);
+        savedTasks[0].MechanicId.ShouldBe(1);
+        savedTasks[0].Status.ShouldBe(MechanicTaskStatus.Pending);
+      }
+    }
+
+    [Fact]
+    public async Task SendTask_ReturnsNotFound_WhenBookingDoesNotExist()
+    {
+      using var factory = new CustomWebApplicationFactory();
+
+      await factory.InitializeDatabase();
+
+      using var client = factory.CreateClient();
+
+      var response = await client.PostAsync("/api/bookings/999/tasks", null);
+
+      response.StatusCode.ShouldBe(System.Net.HttpStatusCode.NotFound);
+
+      using(var scope = factory.Services.CreateScope())
+      {
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        var savedTasks = await db.MechanicTasks.ToListAsync();
+
+        savedTasks.Count.ShouldBe(0);
+      }
     }
   }
 }

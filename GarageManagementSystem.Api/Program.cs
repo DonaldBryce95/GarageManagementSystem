@@ -5,6 +5,7 @@ using GarageManagementSystem.Application.Services;
 using GarageManagementSystem.Infrastructure.Data;
 using GarageManagementSystem.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
+using MassTransit;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +20,7 @@ builder.Services.AddScoped<IMechanicRepository, MechanicRepository>();
 builder.Services.AddScoped<IMechanicService, MechanicService>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 builder.Services.AddScoped<IBookingService, BookingService>();
+builder.Services.AddScoped<IMechanicTaskRepository, MechanicTaskRepository>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddAutoMapper(cfg => { }, typeof(CustomerProfile));
@@ -30,6 +32,34 @@ policy.WithOrigins("http://localhost:5174")
 .AllowAnyHeader()
 .AllowAnyMethod()
 .AllowCredentials());
+});
+
+builder.Services.AddMassTransit(x =>
+{
+    if (builder.Environment.IsEnvironment("Testing"))
+    {
+        x.UsingInMemory((context, cfg) =>
+        {
+            cfg.ConfigureEndpoints(context);
+        });
+    }
+    else
+    {
+        x.UsingRabbitMq((context, cfg) =>
+        {
+            cfg.Host(
+                builder.Configuration["RabbitMQ:Host"]!,
+                ushort.Parse(builder.Configuration["RabbitMQ:Port"]!),
+                "/",
+                h =>
+                {
+                    h.Username(builder.Configuration["RabbitMQ:Username"]!);
+                    h.Password(builder.Configuration["RabbitMQ:Password"]!);
+                });
+
+            cfg.ConfigureEndpoints(context);
+        });
+    }
 });
 
 var app = builder.Build();

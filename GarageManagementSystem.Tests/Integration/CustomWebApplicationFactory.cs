@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 
 namespace GarageManagementSystem.Tests.Integration
 {
@@ -23,6 +24,11 @@ namespace GarageManagementSystem.Tests.Integration
     {
       builder.UseEnvironment("Testing");
 
+      builder.UseSetting("RabbitMQ:Host", "localhost");
+      builder.UseSetting("RabbitMQ:Port", "5673");
+      builder.UseSetting("RabbitMQ:Username", "garageapp");
+      builder.UseSetting("RabbitMQ:Password", "test-password");
+
       builder.ConfigureServices(services =>
       {
         services.RemoveAll<ApplicationDbContext>();
@@ -32,6 +38,11 @@ namespace GarageManagementSystem.Tests.Integration
         {
           options.UseSqlite(_dbConnection);
         });
+      });
+
+      builder.ConfigureLogging(logging =>
+      {
+        logging.ClearProviders();
       });
     }
 

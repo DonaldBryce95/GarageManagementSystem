@@ -125,6 +125,33 @@ namespace GarageManagementSystem.Infrastructure.Migrations
                     b.ToTable("Mechanics");
                 });
 
+            modelBuilder.Entity("GarageManagementSystem.Domain.Entities.MechanicTask", b =>
+                {
+                    b.Property<int>("MechanicTaskId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MechanicTaskId"));
+
+                    b.Property<int>("BookingId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MechanicId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("MechanicTaskId");
+
+                    b.HasIndex("BookingId")
+                        .IsUnique();
+
+                    b.HasIndex("MechanicId");
+
+                    b.ToTable("MechanicTasks");
+                });
+
             modelBuilder.Entity("GarageManagementSystem.Domain.Entities.Part", b =>
                 {
                     b.Property<int>("PartId")
@@ -214,6 +241,25 @@ namespace GarageManagementSystem.Infrastructure.Migrations
                     b.Navigation("Part");
                 });
 
+            modelBuilder.Entity("GarageManagementSystem.Domain.Entities.MechanicTask", b =>
+                {
+                    b.HasOne("GarageManagementSystem.Domain.Entities.Booking", "Booking")
+                        .WithMany("MechanicTasks")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GarageManagementSystem.Domain.Entities.Mechanic", "Mechanic")
+                        .WithMany("MechanicTasks")
+                        .HasForeignKey("MechanicId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
+
+                    b.Navigation("Mechanic");
+                });
+
             modelBuilder.Entity("GarageManagementSystem.Domain.Entities.Vehicle", b =>
                 {
                     b.HasOne("GarageManagementSystem.Domain.Entities.Customer", "Customer")
@@ -228,6 +274,8 @@ namespace GarageManagementSystem.Infrastructure.Migrations
             modelBuilder.Entity("GarageManagementSystem.Domain.Entities.Booking", b =>
                 {
                     b.Navigation("BookingParts");
+
+                    b.Navigation("MechanicTasks");
                 });
 
             modelBuilder.Entity("GarageManagementSystem.Domain.Entities.Customer", b =>
@@ -238,6 +286,8 @@ namespace GarageManagementSystem.Infrastructure.Migrations
             modelBuilder.Entity("GarageManagementSystem.Domain.Entities.Mechanic", b =>
                 {
                     b.Navigation("Bookings");
+
+                    b.Navigation("MechanicTasks");
                 });
 
             modelBuilder.Entity("GarageManagementSystem.Domain.Entities.Part", b =>
