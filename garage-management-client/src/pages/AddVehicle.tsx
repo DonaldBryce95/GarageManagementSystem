@@ -41,10 +41,15 @@ function AddVehicle() {
         return
       }
 
+      const token = localStorage.getItem("token")
+
       try
       {
-        const response = await fetch(`http://localhost:5022/api/customers/${id}`
-        )
+        const response = await fetch(`http://localhost:5022/api/customers/${id}`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        })
 
         if(!response.ok)
         {
@@ -84,12 +89,15 @@ function AddVehicle() {
       return
     }
 
+    const token = localStorage.getItem("token")
+
     try 
     {
       const response = await fetch(`http://localhost:5022/api/vehicles/${id}/vehicles`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
         },
         body: JSON.stringify(vehicle)
       })

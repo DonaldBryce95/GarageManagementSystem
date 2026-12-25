@@ -54,9 +54,16 @@ function Mechanic() {
   useEffect(() => {
     const getMechanics = async () => {
       setMechanicError("")
+
+      const token = localStorage.getItem("token")
+
       try
       {
-        const response = await fetch(`http://localhost:5022/api/mechanics`
+        const response = await fetch(`http://localhost:5022/api/mechanics`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
         )
 
         if(!response.ok)
@@ -82,12 +89,17 @@ function Mechanic() {
     setTaskError("")
     setTaskMessage("")
 
+    const token = localStorage.getItem("token")
+
     if(!bookingId) return
 
     try 
     {
       const response = await fetch(`http://localhost:5022/api/bookings/${bookingId}/tasks`, {
-        method: "POST"
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
       })
 
       if(!response.ok)

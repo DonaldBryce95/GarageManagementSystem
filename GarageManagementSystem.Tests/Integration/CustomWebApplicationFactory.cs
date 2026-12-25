@@ -39,6 +39,11 @@ namespace GarageManagementSystem.Tests.Integration
 
       builder.ConfigureServices(services =>
       {
+        services.AddSignalR();
+      });
+
+      builder.ConfigureServices(services =>
+      {
         services.RemoveAll<ApplicationDbContext>();
         services.RemoveAll<IDbContextOptionsConfiguration<ApplicationDbContext>>();
 

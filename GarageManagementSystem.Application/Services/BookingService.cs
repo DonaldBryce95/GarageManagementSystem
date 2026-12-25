@@ -2,7 +2,6 @@ using AutoMapper;
 using GarageManagementSystem.Application.Dtos;
 using GarageManagementSystem.Application.Interfaces;
 using GarageManagementSystem.Domain.Entities;
-using MassTransit;
 using GarageManagementSystem.Application.Events;
 
 namespace GarageManagementSystem.Application.Services
@@ -21,9 +20,9 @@ namespace GarageManagementSystem.Application.Services
 
     private readonly IMapper _mapper;
 
-    private readonly IPublishEndpoint _publishEndpoint;
+    private readonly IEventPublisher _eventPublisher;
 
-    public BookingService(IBookingRepository bookingRepository, ICustomerRepository customerRepository, IVehicleRepository vehicleRepository, IMechanicRepository mechanicRepository, IMechanicTaskRepository mechanicTaskRepository, IMapper mapper, IPublishEndpoint publishEndpoint)
+    public BookingService(IBookingRepository bookingRepository, ICustomerRepository customerRepository, IVehicleRepository vehicleRepository, IMechanicRepository mechanicRepository, IMechanicTaskRepository mechanicTaskRepository, IMapper mapper, IEventPublisher eventPublisher)
     {
       _bookingRepository = bookingRepository;
       _customerRepository = customerRepository;
@@ -31,7 +30,7 @@ namespace GarageManagementSystem.Application.Services
       _mechanicRepository = mechanicRepository;
       _mechanicTaskRepository = mechanicTaskRepository;
       _mapper = mapper;
-      _publishEndpoint = publishEndpoint;
+      _eventPublisher = eventPublisher;
     }
 
     public async Task<BookingDto> CreateBookingAsync(int customerId, int vehicleId, int mechanicId, CreateBookingDto createBookingDto)
@@ -197,13 +196,21 @@ namespace GarageManagementSystem.Application.Services
       var mechanicTask = new MechanicTask
       {
         BookingId = booking.BookingId,
+        Booking = booking,
         MechanicId = booking.MechanicId,
         Status = MechanicTaskStatus.Pending
       };
 
       await _mechanicTaskRepository.SaveAsync(mechanicTask);
 
-      await _publishEndpoint.Publish(new MechanicTaskCreated(mechanicTask.MechanicTaskId, mechanicTask.BookingId, mechanicTask.MechanicId));
+      var mechanicTaskCreatedEvent = new MechanicTaskCreatedEvent
+      {
+        MechanicTaskId = mechanicTask.MechanicTaskId,
+        BookingId = mechanicTask.BookingId,
+        MechanicId = mechanicTask.MechanicId
+      };
+
+      await _eventPublisher.PublishAsync(mechanicTaskCreatedEvent);
 
       return _mapper.Map<MechanicTaskDto>(mechanicTask);
     }

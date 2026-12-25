@@ -20,9 +20,15 @@ function Customers() {
   useEffect(() => {
     const getCustomers = async () => {
       setCustomerError("")
+
+      const token = localStorage.getItem("token")
       try
       {
-        const response = await fetch(`http://localhost:5022/api/customers`
+        const response = await fetch(`http://localhost:5022/api/customers`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
         )
 
         if(!response.ok)

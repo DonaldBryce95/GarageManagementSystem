@@ -28,6 +28,8 @@ function EditCustomer() {
 
       setCustomerError("")
 
+      const token = localStorage.getItem("token")
+
       const id = Number(customerId)
 
       if (!Number.isInteger(id) || id <= 0) {
@@ -36,7 +38,11 @@ function EditCustomer() {
       }
       try
       {
-        const response = await fetch(`http://localhost:5022/api/customers/${id}`  
+        const response = await fetch(`http://localhost:5022/api/customers/${id}`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }  
         )
 
         if(!response.ok)
@@ -67,6 +73,8 @@ function EditCustomer() {
     e.preventDefault()
     setSaveError("")
 
+    const token = localStorage.getItem("token")
+
     if(!customer) return
 
     try
@@ -75,7 +83,8 @@ function EditCustomer() {
         {
           method: "PUT",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
           },
           body: JSON.stringify({
             firstName,

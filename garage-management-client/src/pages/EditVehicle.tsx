@@ -25,13 +25,19 @@ function EditVehicle() {
 
       const id = Number(vehicleId)
 
+      const token = localStorage.getItem("token")
+
       if (!Number.isInteger(id) || id <= 0) {
         setVehicleError("Invalid vehicle ID.")
         return
       }
       try 
       {
-        const response = await fetch(`http://localhost:5022/api/vehicles/${id}`
+        const response = await fetch(`http://localhost:5022/api/vehicles/${id}`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
         )
 
         if(!response.ok)
@@ -61,6 +67,8 @@ function EditVehicle() {
     e.preventDefault()
     setSaveError("")
 
+    const token = localStorage.getItem("token")
+
     if(!vehicle) return
 
     try
@@ -69,7 +77,8 @@ function EditVehicle() {
         {
           method: "PUT",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
           },
           body: JSON.stringify({
             make,

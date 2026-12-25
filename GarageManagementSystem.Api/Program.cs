@@ -12,6 +12,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using GarageManagementSystem.Infrastructure.Messaging;
+using GarageManagementSystem.Application.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,10 +29,12 @@ builder.Services.AddScoped<IMechanicService, MechanicService>();
 builder.Services.AddScoped<IBookingRepository, BookingRepository>();
 builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<IMechanicTaskRepository, MechanicTaskRepository>();
+builder.Services.AddScoped<IMechanicTaskService, MechanicTaskService>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IdentitySeeder>();
+builder.Services.AddScoped<IEventPublisher, MassTransitEventPublisher>();
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>().AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders();
 
 var jwtSecret = builder.Configuration["Jwt:Secret"]
@@ -83,6 +87,8 @@ policy.WithOrigins("http://localhost:5174")
 
 builder.Services.AddMassTransit(x =>
 {
+    x.AddConsumer<MechanicTaskCreatedConsumer>();
+
     if (builder.Environment.IsEnvironment("Testing"))
     {
         x.UsingInMemory((context, cfg) =>
@@ -109,6 +115,8 @@ builder.Services.AddMassTransit(x =>
     }
 });
 
+builder.Services.AddSignalR();
+
 var app = builder.Build();
 
 if (!app.Environment.IsEnvironment("Testing"))
@@ -134,6 +142,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<MechanicHub>("/hubs/mechanic");
 
 app.Run();
 

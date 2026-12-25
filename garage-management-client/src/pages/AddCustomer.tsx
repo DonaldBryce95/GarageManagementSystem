@@ -17,6 +17,8 @@ function AddCustomer() {
 
     setCustomerError("")
 
+    const token = localStorage.getItem("token")
+
     const customer = {
       firstName: firstName.trim(),
       lastName: lastName.trim(),
@@ -29,7 +31,8 @@ function AddCustomer() {
       const response = await fetch(`http://localhost:5022/api/customers`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
         },
         body: JSON.stringify(customer)
       })

@@ -46,6 +46,11 @@ namespace GarageManagementSystem.Infrastructure.Services
         new Claim(ClaimTypes.Email, user.Email!)
       };
 
+      if(user.MechanicId.HasValue)
+      {
+        claims.Add(new Claim("MechanicId", user.MechanicId.Value.ToString()));
+      }
+
       foreach (var role in roles)
       {
         claims.Add(new Claim(ClaimTypes.Role, role));

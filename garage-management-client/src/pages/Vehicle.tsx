@@ -23,9 +23,15 @@ function Vehicle() {
     const getVehicles = async () => {
 
       setVehicleError("")
+
+      const token = localStorage.getItem("token")
       try
       {
-        const response = await fetch (`http://localhost:5022/api/vehicles`
+        const response = await fetch (`http://localhost:5022/api/vehicles`, {
+          headers: { 
+            Authorization: `Bearer ${token}`
+          }
+        }
         )
 
         if(!response.ok)
