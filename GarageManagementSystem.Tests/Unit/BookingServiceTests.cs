@@ -24,7 +24,7 @@ namespace GarageManagementSystem.Tests.Unit
 
     private readonly Mock<IMapper> _mapperMock;
 
-    private readonly Mock<IPublishEndpoint> _publishEndpointMock;
+    private readonly Mock<IEventPublisher> _eventPublisher;
 
     private readonly BookingService _bookingService;
 
@@ -36,9 +36,9 @@ namespace GarageManagementSystem.Tests.Unit
       _mechanicRepositoryMock = new Mock<IMechanicRepository>();
       _mechanicTaskRepositoryMock = new Mock<IMechanicTaskRepository>();
       _mapperMock = new Mock<IMapper>();
-      _publishEndpointMock = new Mock<IPublishEndpoint>();
+      _eventPublisher = new Mock<IEventPublisher>();
 
-      _bookingService = new BookingService(_bookingRepositoryMock.Object, _customerRepositoryMock.Object, _vehicleRepositoryMock.Object, _mechanicRepositoryMock.Object, _mechanicTaskRepositoryMock.Object, _mapperMock.Object, _publishEndpointMock.Object);
+      _bookingService = new BookingService(_bookingRepositoryMock.Object, _customerRepositoryMock.Object, _vehicleRepositoryMock.Object, _mechanicRepositoryMock.Object, _mechanicTaskRepositoryMock.Object, _mapperMock.Object, _eventPublisher.Object);
     }
 
     [Fact]
@@ -795,7 +795,7 @@ namespace GarageManagementSystem.Tests.Unit
 
       _mechanicTaskRepositoryMock.Verify(x => x.SaveAsync(It.Is<MechanicTask>(mt => mt.BookingId == booking.BookingId && mt.MechanicId == booking.MechanicId && mt.Status == MechanicTaskStatus.Pending)), Times.Once);
 
-      _publishEndpointMock.Verify(x => x.Publish(It.Is<MechanicTaskCreated>(e => e.MechanicTaskId == mechanicTaskDto.MechanicTaskId && e.BookingId == booking.BookingId && e.MechanicId == booking.MechanicId), It.IsAny<CancellationToken>()), Times.Once);
+      _eventPublisher.Verify(x => x.PublishAsync(It.Is<MechanicTaskCreatedEvent>(e => e.MechanicTaskId == mechanicTaskDto.MechanicTaskId && e.BookingId == booking.BookingId && e.MechanicId == booking.MechanicId)), Times.Once);
     }
   }
 }

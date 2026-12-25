@@ -1,8 +1,10 @@
 using GarageManagementSystem.Application.Dtos;
+using GarageManagementSystem.Application.Interfaces;
 using GarageManagementSystem.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace GarageManagementSystem.Api.Controllers
 {
@@ -15,10 +17,13 @@ namespace GarageManagementSystem.Api.Controllers
 
     private readonly RoleManager<IdentityRole> _roleManager;
 
-    public AdminController(UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager)
+    private readonly IMechanicRepository _mechanicRepository;
+
+    public AdminController(UserManager<ApplicationUser> userManager, RoleManager<IdentityRole> roleManager, IMechanicRepository mechanicRepository)
     {
       _userManager = userManager;
       _roleManager = roleManager;
+      _mechanicRepository = mechanicRepository;
     }
 
     [HttpPost("users/{userId}/roles")]
@@ -75,10 +80,29 @@ namespace GarageManagementSystem.Api.Controllers
         return BadRequest("Role does not exist.");
       }
 
+      if (createUserDto.Role == "Mechanic")
+      {
+        if (!createUserDto.MechanicId.HasValue)
+          return BadRequest("MechanicId is required for Mechanic accounts.");
+
+        var mechanic = await _mechanicRepository
+          .GetMechanicByIdAsync(createUserDto.MechanicId.Value);
+
+        if (mechanic is null)
+          return NotFound("Mechanic not found.");
+
+        var alreadyLinked = await _userManager.Users
+          .AnyAsync(u => u.MechanicId == createUserDto.MechanicId.Value);
+
+        if (alreadyLinked)
+          return Conflict("Mechanic is already linked to another user.");
+      }
+
       var newUser = new ApplicationUser
       {
         UserName = createUserDto.Email,
-        Email = createUserDto.Email
+        Email = createUserDto.Email,
+        MechanicId = createUserDto.Role == "Mechanic" ? createUserDto.MechanicId : null
       };
 
       var result = await _userManager.CreateAsync(newUser, createUserDto.Password);

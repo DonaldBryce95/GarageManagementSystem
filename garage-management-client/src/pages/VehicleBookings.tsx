@@ -53,6 +53,8 @@ function VehicleBookings() {
 
       setBookingError("")
 
+      const token = localStorage.getItem("token")
+
       const id = Number(vehicleId)
 
       if (!Number.isInteger(id) || id <= 0) {
@@ -61,7 +63,11 @@ function VehicleBookings() {
       }
       try
       {
-        const response = await fetch(`http://localhost:5022/api/bookings/${id}/bookings`
+        const response = await fetch(`http://localhost:5022/api/bookings/${id}/bookings`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
         )
 
         if(!response.ok)

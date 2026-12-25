@@ -83,11 +83,17 @@ function Bookings() {
     const getBookings = async () => {
       setBookingError("")
 
+      const token = localStorage.getItem("token")
+
       try {
         const formattedDate = getDateKey(startDate)
 
         const response = await fetch(
-          `http://localhost:5022/api/bookings/weekly?startDate=${formattedDate}`
+          `http://localhost:5022/api/bookings/weekly?startDate=${formattedDate}`, {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
         )
 
         if (!response.ok) {
@@ -111,8 +117,14 @@ function Bookings() {
     const getMechanics = async () => {
       setMechanicError("")
 
+      const token = localStorage.getItem("token")
+
       try {
-        const response = await fetch("http://localhost:5022/api/mechanics")
+        const response = await fetch("http://localhost:5022/api/mechanics", {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        })
 
         if (!response.ok) {
           setMechanicError("Unable to get mechanics.")

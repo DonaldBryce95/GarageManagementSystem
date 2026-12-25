@@ -187,3 +187,9 @@
   margin-left: 75px;
   padding: 24px 40px 24px 0;
 }
+
+.login-content {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
