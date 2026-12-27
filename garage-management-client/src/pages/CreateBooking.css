@@ -66,3 +66,85 @@
   color: #15803d;
   margin-bottom: 12px;
 }
+
+.service-kit {
+  max-width: 600px;
+  margin: 30px auto;
+}
+
+.service-kit-card {
+  background-color: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.service-kit-card h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 20px;
+  color: #263449;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.service-kit-part {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid #e2e8f0;
+  gap: 20px;
+}
+
+.service-kit-part:last-child {
+  border-bottom: none;
+}
+
+.service-kit-part-name {
+  font-weight: 600;
+  margin: 0 0 5px;
+  color: #263449;
+  text-align: left;
+}
+
+.service-kit-part-number {
+  padding-left: 6px;
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+}
+
+.service-kit-part-quantity {
+  font-weight: 600;
+  white-space: nowrap;
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  padding: 6px 10px;
+  border-radius: 6px;
+  margin: 0;
+}
+
+.create-booking-button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px;
+  border: none;
+  border-radius: 6px;
+  background-color: #2563eb;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.create-booking-button:hover {
+  background-color: #1d4ed8;
+}
+
+.create-booking-form button,
+.create-booking-button {
+  transition: background-color 0.2s ease;
+}
+

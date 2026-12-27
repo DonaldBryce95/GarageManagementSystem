@@ -168,9 +168,59 @@ namespace GarageManagementSystem.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("StockQuantity")
+                        .HasColumnType("int");
+
                     b.HasKey("PartId");
 
                     b.ToTable("Parts");
+                });
+
+            modelBuilder.Entity("GarageManagementSystem.Domain.Entities.ServiceKit", b =>
+                {
+                    b.Property<int>("ServiceKitId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ServiceKitId"));
+
+                    b.Property<string>("Make")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("ServiceKitId");
+
+                    b.ToTable("ServiceKits");
+                });
+
+            modelBuilder.Entity("GarageManagementSystem.Domain.Entities.ServiceKitPart", b =>
+                {
+                    b.Property<int>("ServiceKitPartId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ServiceKitPartId"));
+
+                    b.Property<int>("PartId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServiceKitId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ServiceKitPartId");
+
+                    b.HasIndex("PartId");
+
+                    b.HasIndex("ServiceKitId");
+
+                    b.ToTable("ServiceKitParts");
                 });
 
             modelBuilder.Entity("GarageManagementSystem.Domain.Entities.Vehicle", b =>
@@ -465,6 +515,25 @@ namespace GarageManagementSystem.Infrastructure.Migrations
                     b.Navigation("Mechanic");
                 });
 
+            modelBuilder.Entity("GarageManagementSystem.Domain.Entities.ServiceKitPart", b =>
+                {
+                    b.HasOne("GarageManagementSystem.Domain.Entities.Part", "Part")
+                        .WithMany("ServiceKitParts")
+                        .HasForeignKey("PartId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GarageManagementSystem.Domain.Entities.ServiceKit", "ServiceKit")
+                        .WithMany("ServiceKitParts")
+                        .HasForeignKey("ServiceKitId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Part");
+
+                    b.Navigation("ServiceKit");
+                });
+
             modelBuilder.Entity("GarageManagementSystem.Domain.Entities.Vehicle", b =>
                 {
                     b.HasOne("GarageManagementSystem.Domain.Entities.Customer", "Customer")
@@ -557,6 +626,13 @@ namespace GarageManagementSystem.Infrastructure.Migrations
             modelBuilder.Entity("GarageManagementSystem.Domain.Entities.Part", b =>
                 {
                     b.Navigation("BookingParts");
+
+                    b.Navigation("ServiceKitParts");
+                });
+
+            modelBuilder.Entity("GarageManagementSystem.Domain.Entities.ServiceKit", b =>
+                {
+                    b.Navigation("ServiceKitParts");
                 });
 
             modelBuilder.Entity("GarageManagementSystem.Domain.Entities.Vehicle", b =>

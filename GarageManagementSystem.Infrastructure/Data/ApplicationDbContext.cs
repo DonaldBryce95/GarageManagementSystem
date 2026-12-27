@@ -26,6 +26,10 @@ namespace GarageManagementSystem.Infrastructure.Data
 
     public DbSet<MechanicTask> MechanicTasks { get; set; } = null!;
 
+    public DbSet<ServiceKit> ServiceKits { get; set; } = null!;
+
+    public DbSet<ServiceKitPart> ServiceKitParts { get; set; } = null!;
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
       base.OnModelCreating(modelBuilder);
@@ -43,6 +47,10 @@ namespace GarageManagementSystem.Infrastructure.Data
       modelBuilder.Entity<Part>().HasMany(p => p.BookingParts).WithOne(bp => bp.Part).HasForeignKey(bp => bp.PartId).OnDelete(DeleteBehavior.Restrict);
 
       modelBuilder.Entity<Vehicle>().HasMany(v => v.Bookings).WithOne(vb => vb.Vehicle).HasForeignKey(vb => vb.VehicleId).OnDelete(DeleteBehavior.Restrict);
+
+      modelBuilder.Entity<ServiceKit>().HasMany(sk => sk.ServiceKitParts).WithOne(skp => skp.ServiceKit).HasForeignKey(skp => skp.ServiceKitId).OnDelete(DeleteBehavior.Restrict);
+
+      modelBuilder.Entity<Part>().HasMany(p => p.ServiceKitParts).WithOne(skp => skp.Part).HasForeignKey(skp => skp.PartId).OnDelete(DeleteBehavior.Restrict);
 
       modelBuilder.Entity<BookingPart>().HasKey(bp => new
       {
