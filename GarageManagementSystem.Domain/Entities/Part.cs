@@ -8,6 +8,10 @@ namespace GarageManagementSystem.Domain.Entities
 
     public string ProductNumber { get; set; } = string.Empty;
 
+    public int StockQuantity { get; set; }
+
     public ICollection<BookingPart> BookingParts { get; set; } = new List<BookingPart>();
+
+    public ICollection<ServiceKitPart> ServiceKitParts { get; set; } = new List<ServiceKitPart>();
   }
 }

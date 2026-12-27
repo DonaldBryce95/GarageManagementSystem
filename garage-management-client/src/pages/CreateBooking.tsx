@@ -21,6 +21,22 @@ type Mechanic = {
   lastName: string
 }
 
+type ServiceKit = {
+  serviceKitId: number
+  make: string
+  model: string
+  serviceKitParts: ServiceKitPart[]
+}
+
+type ServiceKitPart = {
+  serviceKitPartId: number
+  serviceKitId: number
+  partId: number
+  quantity: number
+  productName: string
+  productNumber : string
+}
+
 function CreateBooking() {
   const [customers, setCustomers] = useState<Customer[]>([])
   const [customerError, setCustomerError] = useState("")
@@ -35,12 +51,24 @@ function CreateBooking() {
   const [bookingError, setBookingError] = useState("")
   const [bookingSuccess, setBookingSuccess] = useState("")
 
+  const [serviceKit, setServiceKit] = useState<ServiceKit | null>(null)
+  const [serviceKitError, setServiceKitError] = useState("")
+
+  const canGetServiceKit = selectedCustomerId !== "" && selectedVehicleId !== "" && selectedMechanicId !== "" && appointmentDate !== "" && startTime !== "" && bookingType === "0"
+
   useEffect(() => {
     const getCustomers = async () => {
       setCustomerError("")
+
+      const token = localStorage.getItem("token")
+
       try
       {
-        const response = await fetch(`http://localhost:5022/api/customers`
+        const response = await fetch(`http://localhost:5022/api/customers`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
         )
 
         if(!response.ok)
@@ -71,10 +99,17 @@ function CreateBooking() {
 
     const getCustomerVehicles = async () => {
       setSelectedVehicleId("")
+
+      const token = localStorage.getItem("token")
+
       try 
       {
         const response = await fetch(
-          `http://localhost:5022/api/customers/${selectedCustomerId}`
+          `http://localhost:5022/api/customers/${selectedCustomerId}`, {
+            headers: {
+              Authorization: `Bearer ${token}`
+            }
+          }
         )
 
         if (!response.ok) {
@@ -98,10 +133,15 @@ function CreateBooking() {
   useEffect(() => {
     const getMechanics = async () => {
       setSelectedMechanicId("")
+
+      const token = localStorage.getItem("token")
       try 
       {
-        const response = await fetch(`http://localhost:5022/api/mechanics`         
-        )
+        const response = await fetch(`http://localhost:5022/api/mechanics`, {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        })
 
         if(!response.ok)
         {
@@ -127,6 +167,9 @@ function CreateBooking() {
 
     setBookingError("")
     setBookingSuccess("")
+    setServiceKitError("")
+
+    const token = localStorage.getItem("token")
 
     const appointmentDateTime = `${appointmentDate}T${startTime}:00`
 
@@ -136,11 +179,13 @@ function CreateBooking() {
         {
           method: "POST",
           headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
           },
           body: JSON.stringify({
             bookingType: Number(bookingType),
-            appointmentDate: appointmentDateTime
+            appointmentDate: appointmentDateTime,
+            serviceKitId: serviceKit?.serviceKitId
           })
         }
       )
@@ -152,10 +197,53 @@ function CreateBooking() {
       }
 
       setBookingSuccess("Booking created successfully.")
+
+      setServiceKit(null)
     }
     catch
     {
       setBookingError("Unable to connect to server.")
+    }
+  }
+
+  const handleSearchKit = async () => {
+
+    setServiceKitError("")
+
+    const token = localStorage.getItem("token")
+
+    const selectedVehicle = vehicles.find(
+      vehicle => vehicle.vehicleId === Number(selectedVehicleId)
+    )
+
+    if (!selectedVehicle) {
+      setServiceKitError("Unable to find selected vehicle.")
+      return
+    }
+
+    try 
+    {
+      const response = await fetch(`http://localhost:5022/api/parts/service-kit/${selectedVehicle.make}/${selectedVehicle.model}`, {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      })
+
+      if(!response.ok)
+      {
+        setServiceKitError("Unable to get service kit.")
+        return
+      }
+
+      const data: ServiceKit = await response.json()
+
+      setServiceKit(data)
+
+      setServiceKitError("")
+    }
+    catch 
+    {
+      setServiceKitError("Unable to connect to server.")
     }
   }
   return (
@@ -164,9 +252,11 @@ function CreateBooking() {
       {bookingError && <p className="create-booking-error">{bookingError}</p>}
       {bookingSuccess && <p className="create-booking-success">{bookingSuccess}</p>}
 
+      {serviceKitError && <p>{serviceKitError}</p>}
+
       <h1>Create Booking</h1>
 
-      <form className="create-booking-form" onSubmit={handleSubmit}>
+      <form id="booking-form" className="create-booking-form" onSubmit={handleSubmit}>
         <label htmlFor="customer">Customer</label>
 
         <select
@@ -189,7 +279,11 @@ function CreateBooking() {
         <select
           id="vehicle"
           value={selectedVehicleId}
-          onChange={e => setSelectedVehicleId(e.target.value)}
+          onChange={e => { 
+            setSelectedVehicleId(e.target.value)
+            setServiceKit(null)
+            setServiceKitError("")
+          }}
           disabled={!selectedCustomerId}
           required
         >
@@ -245,16 +339,61 @@ function CreateBooking() {
         <select
           id="bookingType"
           value={bookingType}
-          onChange={e => setBookingType(e.target.value)}
+          onChange={e => { 
+            setBookingType(e.target.value)
+            setServiceKit(null)
+            setServiceKitError("")
+          }}
           required
         >
           <option value="">Select booking type</option>
           <option value="0">Service (1 hour)</option>
           <option value="1">Repair (2 hours)</option>
         </select>
-      
-        <button type="submit">Create Booking</button>
+
+        {canGetServiceKit && (
+          <button
+          type="button"
+          className="get-service-kit-button"
+          onClick={handleSearchKit}
+          >
+            Get Service Kit
+          </button>
+        )}
       </form>
+      
+      {serviceKit && (
+        <div className="service-kit">
+          <div className="service-kit-card">
+            <h2>{serviceKit.make} {serviceKit.model} Service Kit</h2>
+
+            {serviceKit.serviceKitParts.map(part => (
+              <div className="service-kit-part" key={part.serviceKitPartId}>
+                <div>
+                  <p className="service-kit-part-name">{part.productName}</p>
+                  <p className="service-kit-part-number">
+                    Product Number: {part.productNumber}
+                  </p>
+                </div>
+
+                <p className="service-kit-part-quantity">
+                  Qty: {part.quantity}
+                </p>
+              </div>
+            ))}
+
+            {serviceKit && (
+              <button
+              form="booking-form"
+              type="submit"
+              className="create-booking-button"
+              >
+                Create Booking
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

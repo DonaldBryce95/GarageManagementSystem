@@ -26,6 +26,8 @@ namespace GarageManagementSystem.Tests.Unit
 
     private readonly Mock<IEventPublisher> _eventPublisher;
 
+    private readonly Mock<IPartRepository> _partRepositoryMock;
+
     private readonly BookingService _bookingService;
 
     public BookingServiceTests()
@@ -35,10 +37,11 @@ namespace GarageManagementSystem.Tests.Unit
       _vehicleRepositoryMock = new Mock<IVehicleRepository>();
       _mechanicRepositoryMock = new Mock<IMechanicRepository>();
       _mechanicTaskRepositoryMock = new Mock<IMechanicTaskRepository>();
+      _partRepositoryMock = new Mock<IPartRepository>();
       _mapperMock = new Mock<IMapper>();
       _eventPublisher = new Mock<IEventPublisher>();
 
-      _bookingService = new BookingService(_bookingRepositoryMock.Object, _customerRepositoryMock.Object, _vehicleRepositoryMock.Object, _mechanicRepositoryMock.Object, _mechanicTaskRepositoryMock.Object, _mapperMock.Object, _eventPublisher.Object);
+      _bookingService = new BookingService(_bookingRepositoryMock.Object, _customerRepositoryMock.Object, _vehicleRepositoryMock.Object, _mechanicRepositoryMock.Object, _mechanicTaskRepositoryMock.Object, _partRepositoryMock.Object, _mapperMock.Object, _eventPublisher.Object);
     }
 
     [Fact]

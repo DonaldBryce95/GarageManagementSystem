@@ -67,6 +67,35 @@ namespace GarageManagementSystem.Tests.Integration.Helpers
           RegistrationNumber = "PL69YTU"}
       );
 
+      db.Parts.Add(
+        new Part
+        {
+          PartId = 1,
+          ProductName = "Honda Civic Oil Filter",
+          ProductNumber = "CIVOF-001",
+          StockQuantity = 50
+        }
+      );
+
+      db.ServiceKits.Add(
+        new ServiceKit
+        {
+          ServiceKitId = 1,
+          Make = "HONDA",
+          Model = "CIVIC"
+        }
+      );
+
+      db.ServiceKitParts.Add(
+        new ServiceKitPart
+        {
+          ServiceKitPartId = 1,
+          ServiceKitId = 1,
+          PartId = 1,
+          Quantity = 1
+        }
+      );
+
       db.Bookings.AddRange(
         new Booking
         {

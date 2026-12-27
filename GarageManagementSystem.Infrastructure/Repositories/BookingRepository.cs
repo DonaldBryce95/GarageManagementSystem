@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices.Marshalling;
+using System.Transactions;
 using GarageManagementSystem.Application.Interfaces;
 using GarageManagementSystem.Domain.Entities;
 using GarageManagementSystem.Infrastructure.Data;
@@ -16,11 +18,22 @@ namespace GarageManagementSystem.Infrastructure.Repositories
 
     public async Task<Booking> CreateBookingAsync(Booking booking)
     {
-      await _dbContext.Bookings.AddAsync(booking);
+      await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+      try
+      {
+        await _dbContext.Bookings.AddAsync(booking);
 
-      await _dbContext.SaveChangesAsync();
+        await _dbContext.SaveChangesAsync();
 
-      return booking;
+        await transaction.CommitAsync();
+
+        return booking;
+      }
+      catch
+      {
+        await transaction.RollbackAsync();
+        throw;
+      }
     }
 
     public async Task<Booking?> GetBookingByIdAsync(int bookingId)

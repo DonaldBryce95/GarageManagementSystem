@@ -112,7 +112,8 @@ namespace GarageManagementSystem.Tests.Integration
       var createBookingDto = new CreateBookingDto
       {
         BookingType = BookingType.Service,
-        AppointmentDate = new DateTime(2026, 12, 23, 10, 0, 0)
+        AppointmentDate = new DateTime(2026, 12, 23, 10, 0, 0),
+        ServiceKitId = 1
       };
 
       using var client = factory.CreateClient();

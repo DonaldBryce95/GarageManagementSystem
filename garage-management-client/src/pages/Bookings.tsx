@@ -252,7 +252,7 @@ function Bookings() {
         </div>
 
         <button 
-        className="create-booking-button"
+        className="create-booking-button-p1"
         onClick={() => navigate(`/bookings/create`)}
         >
           Create Booking

@@ -3,6 +3,7 @@ using GarageManagementSystem.Application.Dtos;
 using GarageManagementSystem.Application.Interfaces;
 using GarageManagementSystem.Domain.Entities;
 using GarageManagementSystem.Application.Events;
+using Microsoft.AspNetCore.Mvc;
 
 namespace GarageManagementSystem.Application.Services
 {
@@ -18,17 +19,20 @@ namespace GarageManagementSystem.Application.Services
 
     private readonly IMechanicTaskRepository _mechanicTaskRepository;
 
+    private readonly IPartRepository _partRepository;
+
     private readonly IMapper _mapper;
 
     private readonly IEventPublisher _eventPublisher;
 
-    public BookingService(IBookingRepository bookingRepository, ICustomerRepository customerRepository, IVehicleRepository vehicleRepository, IMechanicRepository mechanicRepository, IMechanicTaskRepository mechanicTaskRepository, IMapper mapper, IEventPublisher eventPublisher)
+    public BookingService(IBookingRepository bookingRepository, ICustomerRepository customerRepository, IVehicleRepository vehicleRepository, IMechanicRepository mechanicRepository, IMechanicTaskRepository mechanicTaskRepository, IPartRepository partRepository, IMapper mapper, IEventPublisher eventPublisher)
     {
       _bookingRepository = bookingRepository;
       _customerRepository = customerRepository;
       _vehicleRepository = vehicleRepository;
       _mechanicRepository = mechanicRepository;
       _mechanicTaskRepository = mechanicTaskRepository;
+      _partRepository = partRepository;
       _mapper = mapper;
       _eventPublisher = eventPublisher;
     }
@@ -83,8 +87,46 @@ namespace GarageManagementSystem.Application.Services
         throw new InvalidOperationException("Booking type is not valid.");
       }
 
+      var booking = new Booking
+      {
+        MechanicId = mechanicId,
+        VehicleId = vehicleId,
+        BookingType = createBookingDto.BookingType,
+        AppointmentDate = createBookingDto.AppointmentDate,
+        BookingStatus = BookingStatus.Pending,
+        BookingParts = new List<BookingPart>()
+      };
+
       if(createBookingDto.BookingType == BookingType.Service)
       {
+        if(!createBookingDto.ServiceKitId.HasValue)
+        {
+          throw new InvalidOperationException("Service Kit ID required to complete a service booking.");
+        }
+
+        var kit = await _partRepository.GetServiceKitByIdAsync(createBookingDto.ServiceKitId.Value);
+
+        if(kit is null)
+        {
+          throw new InvalidOperationException("Service kit not found.");
+        }
+
+        if(kit.ServiceKitParts.Any(skp => skp.Quantity > skp.Part.StockQuantity))
+        {
+          throw new InvalidOperationException("Insufficient stock.");
+        }
+
+        booking.BookingParts = kit.ServiceKitParts.Select(skp => new BookingPart
+        {
+          PartId = skp.PartId,
+          Quantity = skp.Quantity
+        }).ToList();
+
+        foreach(var kitPart in kit.ServiceKitParts)
+        {
+          kitPart.Part.StockQuantity -= kitPart.Quantity;
+        }
+
         duration = new TimeSpan(1, 0, 0);
       }
       else
@@ -105,15 +147,6 @@ namespace GarageManagementSystem.Application.Services
       {
         throw new InvalidOperationException("Mechanic already has a booking during this time.");
       }
-
-      var booking = new Booking
-      {
-        MechanicId = mechanicId,
-        VehicleId = vehicleId,
-        BookingType = createBookingDto.BookingType,
-        AppointmentDate = createBookingDto.AppointmentDate,
-        BookingStatus = BookingStatus.Pending
-      };
 
       var createdBooking = await _bookingRepository.CreateBookingAsync(booking);
 
