@@ -15,6 +15,8 @@ namespace GarageManagementSystem.Application.Mappings
       CreateMap<CreateServiceKitPartDto, ServiceKitPart>();
 
       CreateMap<ServiceKitPart, ServiceKitPartDto>().ForMember(dest => dest.ProductName, opt => opt.MapFrom(src => src.Part.ProductName)).ForMember(dest => dest.ProductNumber, opt => opt.MapFrom(src => src.Part.ProductNumber));
+
+      CreateMap<BookingPart, ServiceKitPartDto>().ForMember(dest => dest.ProductName, opt => opt.MapFrom(src => src.Part.ProductName)).ForMember(dest => dest.ProductNumber, opt => opt.MapFrom(src => src.Part.ProductNumber));
     }
   }
 }

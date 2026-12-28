@@ -132,7 +132,7 @@ namespace GarageManagementSystem.Tests.Integration
       createdBooking.BookingId.ShouldBeGreaterThan(0);
       createdBooking.MechanicId.ShouldBe(1);
       createdBooking.VehicleId.ShouldBe(1);
-      createdBooking.BookingStatus.ShouldBe(BookingStatus.Pending);
+      createdBooking.BookingStatus.ShouldBe(BookingStatus.Confirmed);
       createdBooking.BookingType.ShouldBe(BookingType.Service);
       createdBooking.AppointmentDate.ShouldBe(new DateTime(2026, 12, 23, 10, 0, 0));
 

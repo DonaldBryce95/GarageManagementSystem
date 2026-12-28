@@ -1,0 +1,106 @@
+.vehicle-booking-page {
+  width: 100%;
+  min-height: 100vh;
+  color: #1f2937;
+}
+
+.vehicle-booking-header {
+  text-align: left;
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.vehicle-booking-page h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  color: #111827;
+}
+
+.vehicle-booking-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.vehicle-booking-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 24px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vehicle-booking-card:hover {
+  border-color: #93c5fd;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.vehicle-booking-info {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.vehicle-booking-info h3 {
+  margin: 0 0 4px;
+  color: #111827;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.vehicle-booking-info p {
+  margin: 0;
+  color: #374151;
+  font-size: 14px;
+}
+
+.vehicle-booking-status {
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.vehicle-booking-status.status-0 {
+  background-color: #f1f5f9;
+  color: #475569;
+}
+
+.vehicle-booking-status.status-1 {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.vehicle-booking-status.status-2 {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.vehicle-booking-status.status-3 {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.vehicle-booking-empty {
+  padding: 24px;
+  text-align: center;
+  color: #64748b;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+  .vehicle-booking-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

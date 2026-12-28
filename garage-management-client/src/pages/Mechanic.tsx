@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import * as signalR from "@microsoft/signalr"
 import './Mechanic.css'
 
 type Mechanic = {
@@ -12,9 +13,24 @@ type Booking = {
   bookingId: number
   bookingStatus: BookingStatus
   bookingType: BookingType
+  mechanicTaskStatus: number | null
   appointmentDate: string
   endDateTime: string 
 }
+
+const MechanicTaskStatus = {
+  Pending: 0,
+  Accepted: 1,
+  Rejected: 2,
+  Completed: 3
+} as const
+
+const mechanicTaskStatusNames = [
+  "Pending",
+  "Accepted",
+  "Rejected",
+  "Completed"
+]
 
 const BookingStatus = {
   Pending: 0,
@@ -50,6 +66,7 @@ function Mechanic() {
   const [mechanicError, setMechanicError] = useState("")
   const [taskError, setTaskError] = useState("")
   const [taskMessage, setTaskMessage] = useState("")
+  const [showCompleted, setShowCompleted] = useState(false)
 
   useEffect(() => {
     const getMechanics = async () => {
@@ -83,6 +100,36 @@ function Mechanic() {
     }
 
     getMechanics()
+
+    const connection = new signalR.HubConnectionBuilder()
+      .withUrl("http://localhost:5022/hubs/staff", {
+        accessTokenFactory: () => localStorage.getItem("token") ?? ""
+      })
+      .withAutomaticReconnect()
+      .build()
+
+      connection.on("TaskCompleted", (event: { bookingId: number }) => {
+        setMechanics(prevMechanics =>
+          prevMechanics.map(mechanic => ({
+            ...mechanic,
+            bookings: mechanic.bookings.map(booking =>
+              booking.bookingId === event.bookingId
+                ? {
+                    ...booking,
+                    mechanicTaskStatus: MechanicTaskStatus.Completed
+                  }
+                : booking
+            )
+          }))
+        )
+      })
+
+      connection.start()
+        .catch(error => console.error("SignalR connection error:", error))
+
+      return () => {
+        connection.stop()
+      }
   }, [])
 
   const handleSendTask = async (bookingId: number) => {
@@ -108,6 +155,17 @@ function Mechanic() {
         return
       }
 
+      setMechanics(prevMechanics =>
+        prevMechanics.map(mechanic => ({
+          ...mechanic,
+          bookings: mechanic.bookings.map(booking =>
+            booking.bookingId === bookingId
+              ? { ...booking, mechanicTaskStatus: MechanicTaskStatus.Pending }
+              : booking
+          )
+        }))
+      )
+
       setTaskMessage("Task sent successfully.")
     }
     catch 
@@ -123,47 +181,71 @@ function Mechanic() {
 
       <h1>Mechanics</h1>
 
+      <button
+        className="completed-toggle-button"
+        onClick={() => setShowCompleted(prev => !prev)}
+      >
+        {showCompleted ? "Hide Completed Tasks" : "Show Completed Tasks"}
+      </button>
+
       <div className="mechanic-list">
         {mechanics.map(mechanic => (
           <div key={mechanic.mechanicId}>
             <h2>{mechanic.firstName} {mechanic.lastName}</h2>
 
             <div className="mechanic-bookings">
-              {mechanic.bookings.length === 0 ? (
+              {mechanic.bookings.filter(
+                booking =>
+                  showCompleted ||
+                  booking.mechanicTaskStatus !== MechanicTaskStatus.Completed
+              ).length === 0 ? (
                 <p className="no-bookings">No bookings assigned.</p>
               ) : (
-                mechanic.bookings.map(booking => (
-                  <div className="mechanic-booking" key={booking.bookingId}>
-                    <div className="booking-info">
-                      <h3>{bookingTypeNames[booking.bookingType]}</h3>
-                      <p>
-                        {new Date(booking.appointmentDate).toLocaleDateString()}
-                      </p>
-                      <p>
-                        {new Date(booking.appointmentDate).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit"
-                        })}
-                        {" - "}
-                        {new Date(booking.endDateTime).toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit"
-                        })}
-                      </p>
-                    </div>
+                mechanic.bookings
+                  .filter(
+                    booking =>
+                      showCompleted ||
+                      booking.mechanicTaskStatus !== MechanicTaskStatus.Completed
+                  )
+                  .map(booking => (
+                    <div className="mechanic-booking" key={booking.bookingId}>
+                      <div className="booking-info">
+                        <h3>{bookingTypeNames[booking.bookingType]}</h3>
+                        <p>
+                          {new Date(booking.appointmentDate).toLocaleDateString()}
+                        </p>
+                        <p>
+                          {new Date(booking.appointmentDate).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit"
+                          })}
+                          {" - "}
+                          {new Date(booking.endDateTime).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit"
+                          })}
+                        </p>
+                      </div>
+                      
+                      <span className={`booking-status status-${booking.bookingStatus}`}>
+                        {bookingStatusNames[booking.bookingStatus]}
+                      </span>
 
-                    <span className={`booking-status status-${booking.bookingStatus}`}>
-                      {bookingStatusNames[booking.bookingStatus]}
-                    </span>
+                      {booking.mechanicTaskStatus !== null && (
+                        <span>
+                          Task: {mechanicTaskStatusNames[booking.mechanicTaskStatus]}
+                        </span>
+                      )}
 
-                    {booking.bookingStatus === BookingStatus.Pending && (
-                      <button
-                        className="send-task-button"
-                        onClick={() => handleSendTask(booking.bookingId)}
-                      >
-                        Send Task
-                      </button>
-                    )}
+                      {booking.bookingStatus === BookingStatus.Confirmed &&
+                        booking.mechanicTaskStatus === null && (
+                        <button
+                            className="send-task-button"
+                            onClick={() => handleSendTask(booking.bookingId)}
+                          >
+                            Send Task
+                        </button>
+                      )}
                   </div>
                 ))
               )}

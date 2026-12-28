@@ -62,6 +62,9 @@ namespace GarageManagementSystem.Infrastructure.Migrations
                     b.Property<int>("PartId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("Fitted")
+                        .HasColumnType("bit");
+
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { useParams } from "react-router-dom"
+import './VehicleBookings.css'
 
 
 type Booking = {
@@ -96,20 +97,59 @@ function VehicleBookings() {
         <p>No bookings found.</p>
       )}
 
-      <h1>Vehicle Bookings</h1>
+      <div className="vehicle-booking-header">
+        <h1>Vehicle Bookings</h1>
+      </div>
+      
 
-      {bookings.map(booking => (
-        <div key={booking.bookingId}>
-          <p>{booking.mechanicId}</p>
-          <p>{booking.vehicleId}</p>
-          <p>{bookingStatusNames[booking.bookingStatus]}</p>
-          <p>{bookingTypeNames[booking.bookingType]}</p>
-          <p>{booking.appointmentDate}</p>
-          <p>{booking.duration}</p>
-          <p>{booking.endDateTime}</p>
-        </div>
-      ))}
-    </div>
+      {bookings.length === 0 && !bookingError ? (
+      <p className="vehicle-booking-empty">No bookings found.</p>
+    ) : (
+      <div className="vehicle-booking-list">
+        {bookings.map(booking => (
+          <div className="vehicle-booking-card" key={booking.bookingId}>
+            <div className="vehicle-booking-info">
+              <h3>{bookingTypeNames[booking.bookingType]}</h3>
+
+              <p>
+                <strong>Mechanic ID:</strong> {booking.mechanicId}
+              </p>
+
+              <p>
+                <strong>Vehicle ID:</strong> {booking.vehicleId}
+              </p>
+
+              <p>
+                <strong>Date:</strong>{" "}
+                {new Date(booking.appointmentDate).toLocaleDateString()}
+              </p>
+
+              <p>
+                <strong>Time:</strong>{" "}
+                {new Date(booking.appointmentDate).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit"
+                })}
+                {" - "}
+                {new Date(booking.endDateTime).toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit"
+                })}
+              </p>
+
+              <p>
+                <strong>Duration:</strong> {booking.duration}
+              </p>
+            </div>
+
+            <span className={`vehicle-booking-status status-${booking.bookingStatus}`}>
+              {bookingStatusNames[booking.bookingStatus]}
+            </span>
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
   )
 }
 

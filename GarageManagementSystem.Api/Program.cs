@@ -73,6 +73,24 @@ builder.Services.AddAuthentication(options =>
         ClockSkew = TimeSpan.Zero,
         RoleClaimType = System.Security.Claims.ClaimTypes.Role
     };
+
+    options.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            var accessToken = context.Request.Query["access_token"];
+
+            var path = context.HttpContext.Request.Path;
+
+            if (!string.IsNullOrEmpty(accessToken) &&
+                (path.StartsWithSegments("/hubs/mechanic") || path.StartsWithSegments("/hubs/staff")))
+            {
+                context.Token = accessToken;
+            }
+
+            return Task.CompletedTask;
+        }
+    };
 });
 
 builder.Services.AddAuthorization();
@@ -89,6 +107,7 @@ policy.WithOrigins("http://localhost:5174")
 
 builder.Services.AddMassTransit(x =>
 {
+    x.AddConsumer<MechanicTaskCompletedConsumer>();
     x.AddConsumer<MechanicTaskCreatedConsumer>();
 
     if (builder.Environment.IsEnvironment("Testing"))
@@ -145,6 +164,7 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapHub<MechanicHub>("/hubs/mechanic");
+app.MapHub<StaffHub>("/hubs/staff");
 
 app.Run();
 

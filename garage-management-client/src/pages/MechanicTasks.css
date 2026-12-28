@@ -35,3 +35,58 @@
   font-weight: 600;
   color: #263449;
 }
+
+.accept-task-button,
+.continue-task-button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+  display: block;
+  margin: 16px auto 0;
+}
+
+.accept-task-button {
+  background-color: #2563eb;
+}
+
+.accept-task-button:hover {
+  background-color: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.continue-task-button {
+  background-color: #334155;
+}
+
+.continue-task-button:hover {
+  background-color: #1e293b;
+  transform: translateY(-1px);
+}
+
+.accept-task-button:active,
+.continue-task-button:active {
+  transform: translateY(0);
+}
+
+.completed-toggle-button {
+  display: block;
+  margin: 0 0 20px auto;
+  padding: 9px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background-color: white;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.completed-toggle-button:hover {
+  background-color: #f1f5f9;
+}

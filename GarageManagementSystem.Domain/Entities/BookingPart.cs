@@ -11,5 +11,7 @@ namespace GarageManagementSystem.Domain.Entities
     public Booking Booking { get; set; } = null!;
 
     public Part Part { get; set; } = null!;
+
+    public bool Fitted { get; set; }
   }
 }
