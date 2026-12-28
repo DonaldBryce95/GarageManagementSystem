@@ -14,6 +14,13 @@ namespace GarageManagementSystem.Infrastructure.Repositories
       _dbContext = dbContext;
     }
 
+    public async Task CreateAsync(MechanicTask mechanicTask)
+    {
+      await _dbContext.MechanicTasks.AddAsync(mechanicTask);
+
+      await _dbContext.SaveChangesAsync();
+    }
+
     public async Task<IEnumerable<MechanicTask>> GetAllMechanicTasksByIdAsync(int mechanicId)
     {
       return await _dbContext.MechanicTasks.Where(mt => mt.MechanicId == mechanicId).Include(mt => mt.Booking).ThenInclude(b => b!.Vehicle).ToListAsync();
@@ -24,10 +31,18 @@ namespace GarageManagementSystem.Infrastructure.Repositories
       return await _dbContext.MechanicTasks.Include(mt => mt.Booking).ThenInclude(b => b!.Vehicle).FirstOrDefaultAsync(mt => mt.BookingId == bookingId);
     }
 
-    public async Task SaveAsync(MechanicTask mechanicTask)
+    public async Task<MechanicTask?> GetTaskByTaskIdAsync(int taskId)
     {
-      await _dbContext.MechanicTasks.AddAsync(mechanicTask);
-      
+      return await _dbContext.MechanicTasks.FirstOrDefaultAsync(mt => mt.MechanicTaskId == taskId);
+    }
+
+    public async Task<MechanicTask?> GetTaskDetailsByTaskIdAsync(int taskId)
+    {
+      return await _dbContext.MechanicTasks.Include(mt => mt.Booking).ThenInclude(b => b.Vehicle).ThenInclude(mt => mt.Bookings).ThenInclude(b => b.BookingParts).ThenInclude(bp => bp.Part).FirstOrDefaultAsync(mt => mt.MechanicTaskId == taskId);
+    }
+
+    public async Task SaveAsync(MechanicTask mechanicTask)
+    {      
       await _dbContext.SaveChangesAsync();
     }
   }

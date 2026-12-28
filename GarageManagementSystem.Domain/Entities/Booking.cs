@@ -8,7 +8,7 @@ namespace GarageManagementSystem.Domain.Entities
 
     public int VehicleId { get; set; }
 
-    public Vehicle? Vehicle { get; set; }
+    public Vehicle Vehicle { get; set; } = null!;
 
     public Mechanic? Mechanic { get; set; }
 

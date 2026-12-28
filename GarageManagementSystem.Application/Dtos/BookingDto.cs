@@ -16,6 +16,8 @@ namespace GarageManagementSystem.Application.Dtos
 
     public DateTime AppointmentDate { get; set; }
 
+    public MechanicTaskStatus? MechanicTaskStatus { get; set; }
+
     public TimeSpan Duration => BookingType switch
     {
       BookingType.Service => TimeSpan.FromHours(1),

@@ -3,7 +3,6 @@ using GarageManagementSystem.Application.Dtos;
 using GarageManagementSystem.Application.Interfaces;
 using GarageManagementSystem.Domain.Entities;
 using GarageManagementSystem.Application.Events;
-using Microsoft.AspNetCore.Mvc;
 
 namespace GarageManagementSystem.Application.Services
 {
@@ -93,7 +92,7 @@ namespace GarageManagementSystem.Application.Services
         VehicleId = vehicleId,
         BookingType = createBookingDto.BookingType,
         AppointmentDate = createBookingDto.AppointmentDate,
-        BookingStatus = BookingStatus.Pending,
+        BookingStatus = BookingStatus.Confirmed,
         BookingParts = new List<BookingPart>()
       };
 
@@ -234,7 +233,7 @@ namespace GarageManagementSystem.Application.Services
         Status = MechanicTaskStatus.Pending
       };
 
-      await _mechanicTaskRepository.SaveAsync(mechanicTask);
+      await _mechanicTaskRepository.CreateAsync(mechanicTask);
 
       var mechanicTaskCreatedEvent = new MechanicTaskCreatedEvent
       {

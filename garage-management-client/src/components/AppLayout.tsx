@@ -13,14 +13,15 @@ import CreateBooking from "../pages/CreateBooking"
 import Mechanic from "../pages/Mechanic"
 import Login from "../pages/Login"
 import MechanicTasks from "../pages/MechanicTasks"
+import Service from "../pages/Service"
 
 function AppLayout() {
   const location = useLocation()
   const isLoginPage = location.pathname === "/"
-  const isMechanicPage = location.pathname === "/mechanictasks"
+  const isMechanicPage = location.pathname.startsWith("/mechanictasks")
 
   return (
-    <>
+    <div className="app-layout">
       {!isLoginPage && !isMechanicPage && <Sidebar />}
       <main className={isLoginPage || isMechanicPage ? "login-content" : "main-content"}>
         <Routes>
@@ -36,10 +37,11 @@ function AppLayout() {
           <Route path="/bookings/create" element={<CreateBooking />} />
           <Route path="/mechanics" element={<Mechanic />} />
           <Route path="/mechanictasks" element={<MechanicTasks />} />
+          <Route path="/mechanictasks/:taskId/service" element={<Service />} />
           <Route path="/" element={<Login />} />
         </Routes>
       </main>
-    </>
+    </div>
   )
 }
 

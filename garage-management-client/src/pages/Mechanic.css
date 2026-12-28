@@ -138,3 +138,21 @@ background-color: #1e40af;
 background-color: #94a3b8;
 cursor: not-allowed;
 }
+
+.completed-toggle-button {
+  display: block;
+  margin: 0 0 20px auto;
+  padding: 9px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background-color: white;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.completed-toggle-button:hover {
+  background-color: #f1f5f9;
+}

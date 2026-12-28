@@ -183,13 +183,22 @@
   }
 }
 
+.app-layout {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+}
+
 .main-content {
-  margin-left: 75px;
-  padding: 24px 40px 24px 0;
+  flex: 1;
+  min-width: 0;
+  padding: 24px 40px;
+  box-sizing: border-box;
 }
 
 .login-content {
+  width: 100%;
+  min-height: 100vh;
   margin: 0;
   padding: 0;
-  min-height: 100vh;
 }

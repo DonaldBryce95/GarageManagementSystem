@@ -27,5 +27,70 @@ namespace GarageManagementSystem.Api.Controllers
 
       return Ok(tasks);
     }
+
+    [HttpPatch("{taskId}/accept")]
+    public async Task<ActionResult<MechanicTaskDto>> AcceptTask(int taskId)
+    {
+      var mechanic = User.FindFirst("MechanicId");
+
+      if (mechanic is null)
+      {
+        return Unauthorized();
+      }
+
+      if (!int.TryParse(mechanic.Value, out int mechanicId))
+      {
+        return Unauthorized();
+      }
+
+      var task = await _mechanicTaskService.AcceptTaskAsync(mechanicId, taskId);
+
+      return Ok(task);
+    }
+
+    [HttpGet("{taskId}/details")]
+    public async Task<ActionResult<MechanicTaskDetailsDto>> GetTaskDetails(int taskId)
+    {
+      var mechanic = User.FindFirst("MechanicId");
+
+      if(mechanic is null)
+      {
+        return Unauthorized();
+      }
+
+      if(!int.TryParse(mechanic.Value, out int mechanicId))
+      {
+        return Unauthorized();
+      }
+
+      var task = await _mechanicTaskService.GetTaskDetailsByTaskIdAsync(taskId, mechanicId);
+
+      if(task is null)
+      {
+        return NotFound();
+      }
+
+      return Ok(task);
+    }
+
+    [HttpPatch("{taskId}/complete")]
+    public async Task<ActionResult> CompleteTask(int taskId, CompleteTaskDto completeTaskDto)
+    {
+      var mechanic = User.FindFirst("MechanicId");
+
+      if(mechanic is null)
+      {
+        return Unauthorized();
+      }
+
+      if(!int.TryParse(mechanic.Value, out int mechanicId))
+      {
+        return Unauthorized();
+      }
+
+      await _mechanicTaskService.CompleteTaskAsync(taskId, mechanicId, completeTaskDto);
+
+      return NoContent();
+    }
   }
 }
