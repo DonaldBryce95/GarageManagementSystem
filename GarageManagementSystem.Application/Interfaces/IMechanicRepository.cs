@@ -6,7 +6,7 @@ namespace GarageManagementSystem.Application.Interfaces
   {
     Task<Mechanic?> GetMechanicByIdAsync(int mechanicId);
 
-    Task<IEnumerable<Mechanic>> GetAllMechanicsAsync();
+    Task<PagedResult<Mechanic>> GetAllMechanicsAsync(int page, int pageSize);
 
     Task<Mechanic> AddMechanicAsync(Mechanic mechanic);
   }

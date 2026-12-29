@@ -2,6 +2,14 @@ import { useEffect, useState } from "react"
 import * as signalR from "@microsoft/signalr"
 import './Mechanic.css'
 
+type PagedResult<T> = {
+  items: T[]
+  page: number
+  pageSize: number
+  totalCount: number
+  totalPages: number
+}
+
 type Mechanic = {
   mechanicId: number
   firstName: string
@@ -62,11 +70,13 @@ type BookingType = typeof BookingType[keyof typeof BookingType]
 
 function Mechanic() {
 
-  const [mechanics, setMechanics] = useState<Mechanic[]>([])
+  const [mechanics, setMechanics] = useState<PagedResult<Mechanic> | null>(null)
   const [mechanicError, setMechanicError] = useState("")
   const [taskError, setTaskError] = useState("")
   const [taskMessage, setTaskMessage] = useState("")
   const [showCompleted, setShowCompleted] = useState(false)
+  const [page, setPage] = useState(1)
+  const [pageSize] = useState(9)
 
   useEffect(() => {
     const token = localStorage.getItem("token")
@@ -77,10 +87,11 @@ function Mechanic() {
     }
     const getMechanics = async () => {
       setMechanicError("")
+      setMechanics(null)
 
       try
       {
-        const response = await fetch(`/api/mechanics`, {
+        const response = await fetch(`/api/mechanics?page=${page}&pageSize=${pageSize}`, {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -114,18 +125,21 @@ function Mechanic() {
 
       connection.on("TaskCompleted", (event: { bookingId: number }) => {
         setMechanics(prevMechanics =>
-          prevMechanics.map(mechanic => ({
-            ...mechanic,
-            bookings: mechanic.bookings.map(booking =>
-              booking.bookingId === event.bookingId
-                ? {
-                    ...booking,
-                    mechanicTaskStatus: MechanicTaskStatus.Completed,
-                    bookingStatus: BookingStatus.Completed
-                  }
-                : booking
-            )
-          }))
+          prevMechanics ? {
+            ...prevMechanics,
+            items: prevMechanics.items.map(mechanic => ({
+              ...mechanic,
+              bookings: mechanic.bookings.map(booking =>
+                booking.bookingId === event.bookingId
+                  ? {
+                      ...booking,
+                      mechanicTaskStatus: MechanicTaskStatus.Completed,
+                      bookingStatus: BookingStatus.Completed
+                    }
+                  : booking
+              )
+            }))
+          } : prevMechanics
         )
       })
 
@@ -135,7 +149,7 @@ function Mechanic() {
       return () => {
         connection.stop()
       }
-  }, [])
+  }, [page, pageSize])
 
   const handleSendTask = async (bookingId: number) => {
     setTaskError("")
@@ -167,14 +181,17 @@ function Mechanic() {
       }
 
       setMechanics(prevMechanics =>
-        prevMechanics.map(mechanic => ({
-          ...mechanic,
-          bookings: mechanic.bookings.map(booking =>
-            booking.bookingId === bookingId
-              ? { ...booking, mechanicTaskStatus: MechanicTaskStatus.Pending }
-              : booking
-          )
-        }))
+        prevMechanics ? {
+          ...prevMechanics,
+          items: prevMechanics.items.map(mechanic => ({
+            ...mechanic,
+            bookings: mechanic.bookings.map(booking =>
+              booking.bookingId === bookingId
+                ? { ...booking, mechanicTaskStatus: MechanicTaskStatus.Pending }
+                : booking
+            )
+          }))
+        } : prevMechanics
       )
 
       setTaskMessage("Task sent successfully.")
@@ -192,6 +209,10 @@ function Mechanic() {
 
       <h1>Mechanics</h1>
 
+      {!mechanicError && mechanics?.items.length === 0 && (
+        <p>No mechanics found.</p>
+      )}
+
       <button
         className="completed-toggle-button"
         onClick={() => setShowCompleted(prev => !prev)}
@@ -200,7 +221,7 @@ function Mechanic() {
       </button>
 
       <div className="mechanic-list">
-        {mechanics.map(mechanic => (
+        {mechanics?.items.map(mechanic => (
           <div key={mechanic.mechanicId}>
             <h2>{mechanic.firstName} {mechanic.lastName}</h2>
 
@@ -263,6 +284,25 @@ function Mechanic() {
             </div>
           </div>
         ))}
+        <div className="pagination">
+        <button
+          disabled={page === 1}
+          onClick={() => setPage(page - 1)}
+        >
+          Previous
+        </button>
+
+        <span>
+          Page {mechanics?.page ?? 1} of {mechanics?.totalPages ?? 1}
+        </span>
+
+        <button
+          disabled={!mechanics || page >= mechanics.totalPages}
+          onClick={() => setPage(page + 1)}
+        >
+          Next
+        </button>
+      </div>
       </div>
     </div>
   )

@@ -45,11 +45,14 @@ namespace GarageManagementSystem.Application.Services
       return _mapper.Map<VehicleDto>(addedVehicle);
     }
 
-    public async Task<IEnumerable<VehicleDto>> GetAllVehiclesAsync()
+    public async Task<PagedResult<VehicleDto>> GetAllVehiclesAsync(int page, int pageSize)
     {
-      var vehicles = await _vehicleRepository.GetAllVehiclesAsync();
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageSize);
+      
+      var vehicles = await _vehicleRepository.GetAllVehiclesAsync(page, pageSize);
 
-      return _mapper.Map<IEnumerable<VehicleDto>>(vehicles);
+      return _mapper.Map<PagedResult<VehicleDto>>(vehicles);
     }
 
     public async Task<VehicleDto?> GetVehicleByIdAsync(int vehicleId)
@@ -64,6 +67,17 @@ namespace GarageManagementSystem.Application.Services
       }
 
       return _mapper.Map<VehicleDto>(vehicle);
+    }
+
+    public async Task<PagedResult<VehicleDto>> SearchVehiclesAsync(int page, int pageSize, string searchTerm)
+    {
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageSize);
+      ArgumentException.ThrowIfNullOrWhiteSpace(searchTerm);
+
+      var vehicles = await _vehicleRepository.SearchVehiclesAsync(page, pageSize, searchTerm);
+
+      return _mapper.Map<PagedResult<VehicleDto>>(vehicles);
     }
 
     public async Task<VehicleDto> UpdateVehicleAsync(int vehicleId, UpdateVehicleDto updateVehicleDto)
