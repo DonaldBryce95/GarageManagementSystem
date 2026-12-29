@@ -14,6 +14,7 @@ import Mechanic from "../pages/Mechanic"
 import Login from "../pages/Login"
 import MechanicTasks from "../pages/MechanicTasks"
 import Service from "../pages/Service"
+import Dashboard from "../pages/Dashboard"
 
 function AppLayout() {
   const location = useLocation()
@@ -25,6 +26,7 @@ function AppLayout() {
       {!isLoginPage && !isMechanicPage && <Sidebar />}
       <main className={isLoginPage || isMechanicPage ? "login-content" : "main-content"}>
         <Routes>
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/customers" element={<Customers />} />
           <Route path="/customers/:customerId" element={<CustomerDetails />} />
           <Route path="/customers/add" element={<AddCustomer />} />
