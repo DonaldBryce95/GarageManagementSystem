@@ -24,6 +24,10 @@ namespace GarageManagementSystem.Infrastructure.Services
 
     public async Task<LoginResponseDto> LoginAsync(LoginDto loginDto)
     {
+      ArgumentNullException.ThrowIfNull(loginDto);
+      ArgumentException.ThrowIfNullOrWhiteSpace(loginDto.Email);
+      ArgumentException.ThrowIfNullOrWhiteSpace(loginDto.Password);
+
       var user = await _userManager.FindByEmailAsync(loginDto.Email);
 
       if(user is null)
@@ -33,9 +37,14 @@ namespace GarageManagementSystem.Infrastructure.Services
 
       var result = await _userManager.CheckPasswordAsync(user, loginDto.Password);
 
-      if(!result)
+      if (!result)
       {
         throw new UnauthorizedAccessException("Invalid email or password.");
+      }
+
+      if (string.IsNullOrWhiteSpace(user.Email))
+      {
+        throw new InvalidOperationException("User email is not configured.");
       }
 
       var roles = await _userManager.GetRolesAsync(user);
@@ -43,7 +52,7 @@ namespace GarageManagementSystem.Infrastructure.Services
       var claims = new List<Claim>
       {
         new Claim(ClaimTypes.NameIdentifier, user.Id),
-        new Claim(ClaimTypes.Email, user.Email!)
+        new Claim(ClaimTypes.Email, user.Email)
       };
 
       if(user.MechanicId.HasValue)

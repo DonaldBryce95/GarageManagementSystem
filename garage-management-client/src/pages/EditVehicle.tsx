@@ -22,10 +22,18 @@ function EditVehicle() {
 
   useEffect(() => {
     const getVehicle = async () => {
+      setVehicle(null)
+      setVehicleError("")
+      setSaveError("")
 
       const id = Number(vehicleId)
 
       const token = localStorage.getItem("token")
+
+      if (!token) {
+        setVehicleError("You must be logged in to view vehicle details.")
+        return
+      }
 
       if (!Number.isInteger(id) || id <= 0) {
         setVehicleError("Invalid vehicle ID.")
@@ -33,7 +41,7 @@ function EditVehicle() {
       }
       try 
       {
-        const response = await fetch(`http://localhost:5022/api/vehicles/${id}`, {
+        const response = await fetch(`/api/vehicles/${id}`, {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -66,14 +74,20 @@ function EditVehicle() {
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     setSaveError("")
+    setVehicleError("")
 
     const token = localStorage.getItem("token")
+
+    if (!token) {
+      setVehicleError("You must be logged in to edit vehicle details.")
+      return
+    }
 
     if(!vehicle) return
 
     try
     {
-      const response = await fetch(`http://localhost:5022/api/vehicles/${vehicleId}`, 
+      const response = await fetch(`/api/vehicles/${vehicleId}`, 
         {
           method: "PUT",
           headers: {
@@ -81,9 +95,9 @@ function EditVehicle() {
             Authorization: `Bearer ${token}`
           },
           body: JSON.stringify({
-            make,
-            model,
-            registrationNumber
+            make: make.trim(),
+            model: model.trim(),
+            registrationNumber: registrationNumber.trim()
           })
         }
       )

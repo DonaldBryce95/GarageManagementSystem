@@ -50,11 +50,15 @@ function VehicleBookings() {
   const { vehicleId } = useParams()
 
   useEffect(() => {
+    const token = localStorage.getItem("token")
+
+    if (!token) {
+      setBookingError("You must be logged in to view booking details.")
+      return
+    }
     const getBookings = async () => {
 
       setBookingError("")
-
-      const token = localStorage.getItem("token")
 
       const id = Number(vehicleId)
 
@@ -64,7 +68,7 @@ function VehicleBookings() {
       }
       try
       {
-        const response = await fetch(`http://localhost:5022/api/bookings/${id}/bookings`, {
+        const response = await fetch(`/api/bookings/${id}/bookings`, {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -93,18 +97,13 @@ function VehicleBookings() {
     <div className="vehicle-booking-page">
       {bookingError && <p>{bookingError}</p>}
 
-      {bookings.length === 0 && (
-        <p>No bookings found.</p>
-      )}
-
       <div className="vehicle-booking-header">
         <h1>Vehicle Bookings</h1>
       </div>
       
-
       {bookings.length === 0 && !bookingError ? (
-      <p className="vehicle-booking-empty">No bookings found.</p>
-    ) : (
+        <p className="vehicle-booking-empty">No bookings found.</p>
+      ) : (
       <div className="vehicle-booking-list">
         {bookings.map(booking => (
           <div className="vehicle-booking-card" key={booking.bookingId}>
@@ -147,9 +146,9 @@ function VehicleBookings() {
             </span>
           </div>
         ))}
-      </div>
-    )}
-  </div>
+        </div>
+      )}
+    </div>
   )
 }
 

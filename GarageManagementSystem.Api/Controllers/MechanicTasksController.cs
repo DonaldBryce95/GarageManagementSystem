@@ -31,17 +31,8 @@ namespace GarageManagementSystem.Api.Controllers
     [HttpPatch("{taskId}/accept")]
     public async Task<ActionResult<MechanicTaskDto>> AcceptTask(int taskId)
     {
-      var mechanic = User.FindFirst("MechanicId");
-
-      if (mechanic is null)
-      {
-        return Unauthorized();
-      }
-
-      if (!int.TryParse(mechanic.Value, out int mechanicId))
-      {
-        return Unauthorized();
-      }
+      if (!int.TryParse(User.FindFirst("MechanicId")?.Value, out var mechanicId))
+        return Forbid();
 
       var task = await _mechanicTaskService.AcceptTaskAsync(mechanicId, taskId);
 
@@ -51,17 +42,8 @@ namespace GarageManagementSystem.Api.Controllers
     [HttpGet("{taskId}/details")]
     public async Task<ActionResult<MechanicTaskDetailsDto>> GetTaskDetails(int taskId)
     {
-      var mechanic = User.FindFirst("MechanicId");
-
-      if(mechanic is null)
-      {
-        return Unauthorized();
-      }
-
-      if(!int.TryParse(mechanic.Value, out int mechanicId))
-      {
-        return Unauthorized();
-      }
+      if (!int.TryParse(User.FindFirst("MechanicId")?.Value, out var mechanicId))
+        return Forbid();
 
       var task = await _mechanicTaskService.GetTaskDetailsByTaskIdAsync(taskId, mechanicId);
 
@@ -76,17 +58,8 @@ namespace GarageManagementSystem.Api.Controllers
     [HttpPatch("{taskId}/complete")]
     public async Task<ActionResult> CompleteTask(int taskId, CompleteTaskDto completeTaskDto)
     {
-      var mechanic = User.FindFirst("MechanicId");
-
-      if(mechanic is null)
-      {
-        return Unauthorized();
-      }
-
-      if(!int.TryParse(mechanic.Value, out int mechanicId))
-      {
-        return Unauthorized();
-      }
+      if (!int.TryParse(User.FindFirst("MechanicId")?.Value, out var mechanicId))
+        return Forbid();
 
       await _mechanicTaskService.CompleteTaskAsync(taskId, mechanicId, completeTaskDto);
 

@@ -28,14 +28,26 @@ function Service() {
   const navigate = useNavigate()
 
   useEffect(() => {
-    const getTaskDetails = async () => {
+    const parsedTaskId = Number(taskId)
 
+    if (!Number.isInteger(parsedTaskId) || parsedTaskId <= 0) {
+      setTaskError("Invalid task ID.")
+      return
+    }
+    const token = localStorage.getItem("token")
+
+    if (!token) {
+      setTaskError("You must be logged in to view task details.")
+      return
+    }
+    const getTaskDetails = async () => {
+      setTask(null)
+      setFittedParts([])
       setTaskError("")
 
-      const token = localStorage.getItem("token")
       try 
       {
-        const response = await fetch(`http://localhost:5022/api/mechanictasks/${taskId}/details`, {
+        const response = await fetch(`/api/mechanictasks/${parsedTaskId}/details`, {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -63,11 +75,23 @@ function Service() {
   const handleSubmitService = async () => {
     setTaskError("")
 
+    const parsedTaskId = Number(taskId)
+
+    if (!Number.isInteger(parsedTaskId) || parsedTaskId <= 0) {
+      setTaskError("Invalid task ID.")
+      return
+    }
+
     const token = localStorage.getItem("token")
+
+    if (!token) {
+      setTaskError("You must be logged in to submit service report.")
+      return
+    }
 
     try 
     {
-      const response = await fetch(`http://localhost:5022/api/mechanictasks/${taskId}/complete`, {
+      const response = await fetch(`/api/mechanictasks/${parsedTaskId}/complete`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",

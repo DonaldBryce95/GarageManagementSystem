@@ -1,4 +1,3 @@
-using System.Security;
 using AutoMapper;
 using GarageManagementSystem.Application.Dtos;
 using GarageManagementSystem.Application.Interfaces;
@@ -65,7 +64,7 @@ namespace GarageManagementSystem.Application.Services
 
       if(existingCustomer is null)
       {
-        throw new InvalidOperationException($"Customer with CustomerID: {customerId} was not found.");
+        throw new KeyNotFoundException($"Customer with CustomerID: {customerId} was not found.");
       }
 
       existingCustomer.FirstName = updateCustomerDto.FirstName;

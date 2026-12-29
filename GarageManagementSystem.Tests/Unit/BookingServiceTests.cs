@@ -4,7 +4,6 @@ using GarageManagementSystem.Application.Events;
 using GarageManagementSystem.Application.Interfaces;
 using GarageManagementSystem.Application.Services;
 using GarageManagementSystem.Domain.Entities;
-using MassTransit;
 using Moq;
 using Shouldly;
 
@@ -152,7 +151,7 @@ namespace GarageManagementSystem.Tests.Unit
 
       _customerRepositoryMock.Setup(x => x.GetCustomerByIdAsync(999)).ReturnsAsync((Customer?) null);
 
-      await Assert.ThrowsAsync<InvalidOperationException>(() => _bookingService.CreateBookingAsync(999, vehicleId, mechanicId, createBookingDto));
+      await Assert.ThrowsAsync<KeyNotFoundException>(() => _bookingService.CreateBookingAsync(999, vehicleId, mechanicId, createBookingDto));
 
       _customerRepositoryMock.Verify(x => x.GetCustomerByIdAsync(999), Times.Once);
 
@@ -184,7 +183,7 @@ namespace GarageManagementSystem.Tests.Unit
 
       _vehicleRepositoryMock.Setup(x => x.GetVehicleByIdAndCustomerIdAsync(999, 1)).ReturnsAsync((Vehicle?) null);
 
-      await Assert.ThrowsAsync<InvalidOperationException>(() => _bookingService.CreateBookingAsync(1, 999, mechanicId, createBookingDto));
+      await Assert.ThrowsAsync<KeyNotFoundException>(() => _bookingService.CreateBookingAsync(1, 999, mechanicId, createBookingDto));
 
       _customerRepositoryMock.Verify(x => x.GetCustomerByIdAsync(1), Times.Once);
 
@@ -223,7 +222,7 @@ namespace GarageManagementSystem.Tests.Unit
 
       _mechanicRepositoryMock.Setup(x => x.GetMechanicByIdAsync(999)).ReturnsAsync((Mechanic?) null);
 
-      await Assert.ThrowsAsync<InvalidOperationException>(() => _bookingService.CreateBookingAsync(customer.CustomerId, vehicle.VehicleId, 999, createBookingDto));
+      await Assert.ThrowsAsync<KeyNotFoundException>(() => _bookingService.CreateBookingAsync(customer.CustomerId, vehicle.VehicleId, 999, createBookingDto));
 
       _customerRepositoryMock.Verify(x => x.GetCustomerByIdAsync(1), Times.Once);
 
@@ -391,7 +390,7 @@ namespace GarageManagementSystem.Tests.Unit
 
       _mechanicRepositoryMock.Setup(x => x.GetMechanicByIdAsync(1)).ReturnsAsync(mechanic);
 
-      await Assert.ThrowsAsync<InvalidOperationException>(() => _bookingService.CreateBookingAsync(customer.CustomerId, vehicle.VehicleId, mechanic.MechanicId, createBookingDto));
+      await Assert.ThrowsAsync<ArgumentException>(() => _bookingService.CreateBookingAsync(customer.CustomerId, vehicle.VehicleId, mechanic.MechanicId, createBookingDto));
 
       _customerRepositoryMock.Verify(x => x.GetCustomerByIdAsync(1), Times.Once);
 

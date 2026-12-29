@@ -22,3 +22,6 @@ appsettings.Development.json
 # OS
 .DS_Store
 Thumbs.db
+
+# .NET User Secrets
+secrets.json

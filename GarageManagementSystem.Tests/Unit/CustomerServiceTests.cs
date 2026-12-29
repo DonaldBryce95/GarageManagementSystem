@@ -114,7 +114,7 @@ namespace GarageManagementSystem.Tests.Unit
 
             _customerRepositoryMock.Setup(x => x.GetCustomerByIdAsync(1)).ReturnsAsync((Customer?) null);
 
-            await Assert.ThrowsAsync<InvalidOperationException>(() => _customerService.UpdateCustomerAsync(1, updateCustomerDto));
+            await Assert.ThrowsAsync<KeyNotFoundException>(() => _customerService.UpdateCustomerAsync(1, updateCustomerDto));
 
             _customerRepositoryMock.Verify(x => x.GetCustomerByIdAsync(1), Times.Once);
 

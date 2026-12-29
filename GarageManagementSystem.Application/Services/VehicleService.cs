@@ -29,7 +29,7 @@ namespace GarageManagementSystem.Application.Services
 
       if(customer is null)
       {
-        throw new ArgumentException($"CustomerID: {customerId} was not found.");
+        throw new KeyNotFoundException($"CustomerID: {customerId} was not found.");
       }
 
       var vehicle = new Vehicle
@@ -75,7 +75,7 @@ namespace GarageManagementSystem.Application.Services
 
       if(existingVehicle is null)
       {
-        throw new InvalidOperationException($"Vehicle with VehicleID {vehicleId} was not found.");
+        throw new KeyNotFoundException($"Vehicle with VehicleID {vehicleId} was not found.");
       }
 
       existingVehicle.Make = updateVehicleDto.Make;

@@ -30,6 +30,11 @@ function EditCustomer() {
 
       const token = localStorage.getItem("token")
 
+      if (!token) {
+        setCustomerError("You must be logged in to view customers.")
+        return
+      }
+
       const id = Number(customerId)
 
       if (!Number.isInteger(id) || id <= 0) {
@@ -38,7 +43,7 @@ function EditCustomer() {
       }
       try
       {
-        const response = await fetch(`http://localhost:5022/api/customers/${id}`, {
+        const response = await fetch(`/api/customers/${id}`, {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -72,14 +77,20 @@ function EditCustomer() {
   const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     setSaveError("")
+    setCustomerError("")
 
     const token = localStorage.getItem("token")
+
+    if (!token) {
+      setCustomerError("You must be logged in to edit customer details.")
+      return
+    }
 
     if(!customer) return
 
     try
     {
-      const response = await fetch(`http://localhost:5022/api/customers/${customer.customerId}`, 
+      const response = await fetch(`/api/customers/${customer.customerId}`, 
         {
           method: "PUT",
           headers: {
@@ -87,10 +98,10 @@ function EditCustomer() {
             Authorization: `Bearer ${token}`
           },
           body: JSON.stringify({
-            firstName,
-            lastName,
-            email,
-            phoneNumber
+            firstName: firstName.trim(),
+            lastName: lastName.trim(),
+            email: email.trim(),
+            phoneNumber: phoneNumber.trim()
           })
         }
       )

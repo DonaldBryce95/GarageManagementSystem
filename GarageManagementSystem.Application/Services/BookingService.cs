@@ -47,21 +47,21 @@ namespace GarageManagementSystem.Application.Services
 
       if(customer is null)
       {
-        throw new InvalidOperationException($"CustomerID: {customerId} was not found.");
+        throw new KeyNotFoundException($"CustomerID: {customerId} was not found.");
       }
 
       var customerVehicle = await _vehicleRepository.GetVehicleByIdAndCustomerIdAsync(vehicleId, customerId);
 
       if(customerVehicle is null)
       {
-        throw new InvalidOperationException($"VehicleID: {vehicleId} for CustomerID: {customerId} was not found.");
+        throw new KeyNotFoundException($"VehicleID: {vehicleId} for CustomerID: {customerId} was not found.");
       }
 
       var mechanic = await _mechanicRepository.GetMechanicByIdAsync(mechanicId);
 
       if(mechanic is null)
       {
-        throw new InvalidOperationException($"Mechanic ID: {mechanicId} was not found.");
+        throw new KeyNotFoundException($"Mechanic ID: {mechanicId} was not found.");
       }
 
       if (createBookingDto.AppointmentDate == default)
@@ -83,7 +83,7 @@ namespace GarageManagementSystem.Application.Services
 
       if(!Enum.IsDefined(createBookingDto.BookingType))
       {
-        throw new InvalidOperationException("Booking type is not valid.");
+        throw new ArgumentException("Booking type is not valid.");
       }
 
       var booking = new Booking
@@ -100,14 +100,14 @@ namespace GarageManagementSystem.Application.Services
       {
         if(!createBookingDto.ServiceKitId.HasValue)
         {
-          throw new InvalidOperationException("Service Kit ID required to complete a service booking.");
+          throw new ArgumentException("Service Kit ID required to complete a service booking.");
         }
 
         var kit = await _partRepository.GetServiceKitByIdAsync(createBookingDto.ServiceKitId.Value);
 
         if(kit is null)
         {
-          throw new InvalidOperationException("Service kit not found.");
+          throw new KeyNotFoundException("Service kit not found.");
         }
 
         if(kit.ServiceKitParts.Any(skp => skp.Quantity > skp.Part.StockQuantity))

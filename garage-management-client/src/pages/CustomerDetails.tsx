@@ -34,6 +34,11 @@ function CustomerDetails() {
 
       const token = localStorage.getItem("token")
 
+      if (!token) {
+        setCustomerError("You must be logged in to view customer details.")
+        return
+      }
+
       const id = Number(customerId)
 
       if (!Number.isInteger(id) || id <= 0) {
@@ -43,7 +48,7 @@ function CustomerDetails() {
 
       try
       {
-        const response = await fetch(`http://localhost:5022/api/customers/${id}`, {
+        const response = await fetch(`/api/customers/${id}`, {
           headers: {
             Authorization: `Bearer ${token}`
           }

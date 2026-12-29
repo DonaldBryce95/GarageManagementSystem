@@ -57,6 +57,7 @@ namespace GarageManagementSystem.Api.Controllers
       return Ok(bookings);
     }
 
+    [Authorize(Roles = "Admin, Staff")]
     [HttpPost("{customerId}/{vehicleId}/{mechanicId}/book")]
     public async Task<ActionResult<BookingDto>> CreateBooking(int customerId, int vehicleId, int mechanicId, [FromBody] CreateBookingDto createBookingDto)
     {
@@ -65,6 +66,7 @@ namespace GarageManagementSystem.Api.Controllers
       return CreatedAtAction(nameof(GetBookingById), new { bookingId = booking.BookingId}, booking);
     }
 
+    [Authorize(Roles = "Admin, Staff")]
     [HttpPost("{bookingId}/tasks")]
     public async Task<ActionResult<MechanicTaskDto>> SendTask(int bookingId)
     {

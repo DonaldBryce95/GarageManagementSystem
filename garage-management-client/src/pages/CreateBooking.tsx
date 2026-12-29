@@ -54,17 +54,39 @@ function CreateBooking() {
   const [serviceKit, setServiceKit] = useState<ServiceKit | null>(null)
   const [serviceKitError, setServiceKitError] = useState("")
 
-  const canGetServiceKit = selectedCustomerId !== "" && selectedVehicleId !== "" && selectedMechanicId !== "" && appointmentDate !== "" && startTime !== "" && bookingType === "0"
+  const canGetServiceKit =
+  selectedCustomerId !== "" && 
+  selectedVehicleId !== "" && 
+  selectedMechanicId !== "" && 
+  appointmentDate !== "" && 
+  startTime !== "" && 
+  bookingType === "0"
+
+  const canSubmit =
+  selectedCustomerId !== "" &&
+  selectedVehicleId !== "" &&
+  selectedMechanicId !== "" &&
+  appointmentDate !== "" &&
+  startTime !== "" &&
+  (
+    bookingType === "1" ||
+    (bookingType === "0" && serviceKit !== null)
+  )
 
   useEffect(() => {
     const getCustomers = async () => {
       setCustomerError("")
 
       const token = localStorage.getItem("token")
+      
+      if (!token) {
+        setCustomerError("You must be logged in to get customers.")
+        return
+      }
 
       try
       {
-        const response = await fetch(`http://localhost:5022/api/customers`, {
+        const response = await fetch(`/api/customers`, {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -94,18 +116,27 @@ function CreateBooking() {
     if (!selectedCustomerId) {
       setVehicles([])
       setSelectedVehicleId("")
+      setServiceKit(null)
+      setServiceKitError("")
       return
     }
 
     const getCustomerVehicles = async () => {
       setSelectedVehicleId("")
+      setServiceKit(null)
+      setServiceKitError("")
 
       const token = localStorage.getItem("token")
+
+      if (!token) {
+        setCustomerError("You must be logged in to get customer vehicles.")
+        return
+      }
 
       try 
       {
         const response = await fetch(
-          `http://localhost:5022/api/customers/${selectedCustomerId}`, {
+          `/api/customers/${selectedCustomerId}`, {
             headers: {
               Authorization: `Bearer ${token}`
             }
@@ -135,9 +166,14 @@ function CreateBooking() {
       setSelectedMechanicId("")
 
       const token = localStorage.getItem("token")
+
+      if (!token) {
+        setCustomerError("You must be logged in to get mechanics.")
+        return
+      }
       try 
       {
-        const response = await fetch(`http://localhost:5022/api/mechanics`, {
+        const response = await fetch(`/api/mechanics`, {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -171,11 +207,16 @@ function CreateBooking() {
 
     const token = localStorage.getItem("token")
 
+    if (!token) {
+      setCustomerError("You must be logged in to submit form.")
+      return
+    }
+
     const appointmentDateTime = `${appointmentDate}T${startTime}:00`
 
     try 
     {
-      const response = await fetch(`http://localhost:5022/api/bookings/${selectedCustomerId}/${selectedVehicleId}/${selectedMechanicId}/book`,
+      const response = await fetch(`/api/bookings/${selectedCustomerId}/${selectedVehicleId}/${selectedMechanicId}/book`,
         {
           method: "POST",
           headers: {
@@ -212,6 +253,11 @@ function CreateBooking() {
 
     const token = localStorage.getItem("token")
 
+    if (!token) {
+      setCustomerError("You must be logged in to get service kits.")
+      return
+    }
+
     const selectedVehicle = vehicles.find(
       vehicle => vehicle.vehicleId === Number(selectedVehicleId)
     )
@@ -223,7 +269,7 @@ function CreateBooking() {
 
     try 
     {
-      const response = await fetch(`http://localhost:5022/api/parts/service-kit/${selectedVehicle.make}/${selectedVehicle.model}`, {
+      const response = await fetch(`/api/parts/service-kit/${selectedVehicle.make}/${selectedVehicle.model}`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -381,18 +427,17 @@ function CreateBooking() {
                 </p>
               </div>
             ))}
-
-            {serviceKit && (
-              <button
-              form="booking-form"
-              type="submit"
-              className="create-booking-button"
-              >
-                Create Booking
-              </button>
-            )}
           </div>
         </div>
+      )}
+      {canSubmit && (
+        <button
+        form="booking-form"
+        type="submit"
+        className="create-booking-button"
+        >
+          Create Booking
+        </button>
       )}
     </div>
   )

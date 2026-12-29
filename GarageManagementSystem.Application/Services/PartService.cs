@@ -20,6 +20,8 @@ namespace GarageManagementSystem.Application.Services
     public async Task<PartDto> CreatePartAsync(CreatePartDto createPartDto)
     {
       ArgumentNullException.ThrowIfNull(createPartDto);
+      ArgumentException.ThrowIfNullOrWhiteSpace(createPartDto.ProductName);
+      ArgumentException.ThrowIfNullOrWhiteSpace(createPartDto.ProductNumber);
 
       var name = createPartDto.ProductName.Trim();
       var productNumber = createPartDto.ProductNumber.Trim();
@@ -49,6 +51,8 @@ namespace GarageManagementSystem.Application.Services
     public async Task<ServiceKitDto> CreateServiceKitAsync(CreateServiceKitDto createServiceKitDto)
     {
       ArgumentNullException.ThrowIfNull(createServiceKitDto);
+      ArgumentException.ThrowIfNullOrWhiteSpace(createServiceKitDto.Make);
+      ArgumentException.ThrowIfNullOrWhiteSpace(createServiceKitDto.Model);
 
       string make = createServiceKitDto.Make.Trim();
       string model = createServiceKitDto.Model.Trim();
@@ -78,6 +82,8 @@ namespace GarageManagementSystem.Application.Services
     {
       ArgumentOutOfRangeException.ThrowIfNegativeOrZero(serviceKitId);
       ArgumentNullException.ThrowIfNull(createServiceKitPartDto);
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(createServiceKitPartDto.PartId);
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(createServiceKitPartDto.Quantity);
 
       var serviceKit = await _partRepository.GetServiceKitByIdAsync(serviceKitId);
 
@@ -138,8 +144,8 @@ namespace GarageManagementSystem.Application.Services
       ArgumentException.ThrowIfNullOrWhiteSpace(make);
       ArgumentException.ThrowIfNullOrWhiteSpace(model);
 
-      make = make.ToUpperInvariant();
-      model = model.ToUpperInvariant();
+      make = make.Trim().ToUpperInvariant();
+      model = model.Trim().ToUpperInvariant();
 
       var kit = await _partRepository.GetServiceKitByMakeAndModelAsync(make, model);
 

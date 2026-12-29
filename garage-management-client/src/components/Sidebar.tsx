@@ -5,7 +5,6 @@ import "./Sidebar.css"
 function Sidebar() {
   return (
     <nav className="sidebar">
-      <NavLink to="/">Dashboard</NavLink>
       <NavLink to="/customers">Customers</NavLink>
       <NavLink to="/vehicles">Vehicles</NavLink>
       <NavLink to="/bookings">Bookings</NavLink>

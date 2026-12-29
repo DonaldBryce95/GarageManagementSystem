@@ -1,0 +1,103 @@
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: garage-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SA_PASSWORD}"
+    ports:
+      - "1434:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "${SA_PASSWORD}", "-C", "-Q", "SELECT 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+  rabbitmq:
+    image: rabbitmq:management
+    container_name: garage-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: "${RABBITMQ_USER}"
+      RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD}"
+    ports:
+      - "5673:5672"
+      - "15673:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+  migrate:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    container_name: garage-migrate
+    working_dir: /src
+    volumes:
+      - .:/src
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Docker"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=GarageSystemDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False;"
+      RabbitMQ__Host: "rabbitmq"
+      RabbitMQ__Port: "5672"
+      RabbitMQ__Username: "${RABBITMQ_USER}"
+      RabbitMQ__Password: "${RABBITMQ_PASSWORD}"
+      Jwt__Secret: "${JWT_KEY}"
+      Jwt__Issuer: "GarageManagementSystem"
+      Jwt__Audience: "GarageManagementSystem"
+      Admin__Email: "${SEED_ADMIN_EMAIL}"
+      Admin__Password: "${SEED_ADMIN_PASSWORD}"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - "dotnet tool install --tool-path /tools dotnet-ef --version 10.0.15 && dotnet restore GarageManagementSystem.Api/GarageManagementSystem.Api.csproj && /tools/dotnet-ef database update --project GarageManagementSystem.Infrastructure --startup-project GarageManagementSystem.Api"
+    restart: "no"
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: garage-api
+    ports:
+      - "5057:8080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Docker"
+      Cors__AllowedOrigins: "http://localhost:5174"
+      ASPNETCORE_URLS: "http://+:8080"
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=GarageSystemDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True;Encrypt=False;"
+      RabbitMQ__Host: "rabbitmq"
+      RabbitMQ__Username: "${RABBITMQ_USER}"
+      RabbitMQ__Password: "${RABBITMQ_PASSWORD}"
+      RabbitMQ__Port: "5672"
+      Jwt__Secret: "${JWT_KEY}"
+      Jwt__Issuer: "GarageManagementSystem"
+      Jwt__Audience: "GarageManagementSystem"
+      Admin__Email: "${SEED_ADMIN_EMAIL}"
+      Admin__Password: "${SEED_ADMIN_PASSWORD}"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+  client:
+    build:
+      context: ./garage-management-client
+      dockerfile: Dockerfile
+    container_name: garage-management-client
+    ports:
+      - "5174:80"
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  sqlserver_data:
