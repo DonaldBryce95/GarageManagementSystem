@@ -96,13 +96,22 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization();
 builder.Services.AddAutoMapper(cfg => { }, typeof(CustomerProfile));
 
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? [];
+
+if (allowedOrigins.Length == 0)
+{
+    throw new InvalidOperationException("No CORS origins are configured.");
+}
+
 builder.Services.AddCors(options =>
 {
-options.AddPolicy("React", policy =>
-policy.WithOrigins("http://localhost:5174")
-.AllowAnyHeader()
-.AllowAnyMethod()
-.AllowCredentials());
+    options.AddPolicy("React", policy =>
+        policy.WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials());
 });
 
 builder.Services.AddMassTransit(x =>
@@ -119,16 +128,28 @@ builder.Services.AddMassTransit(x =>
     }
     else
     {
+        var rabbitHost = builder.Configuration["RabbitMQ:Host"]
+            ?? throw new InvalidOperationException("RabbitMQ host is not configured.");
+
+        var rabbitPort = builder.Configuration["RabbitMQ:Port"]
+            ?? throw new InvalidOperationException("RabbitMQ port is not configured.");
+
+        var rabbitUsername = builder.Configuration["RabbitMQ:Username"]
+            ?? throw new InvalidOperationException("RabbitMQ username is not configured.");
+
+        var rabbitPassword = builder.Configuration["RabbitMQ:Password"]
+            ?? throw new InvalidOperationException("RabbitMQ password is not configured.");
+            
         x.UsingRabbitMq((context, cfg) =>
         {
             cfg.Host(
-                builder.Configuration["RabbitMQ:Host"]!,
-                ushort.Parse(builder.Configuration["RabbitMQ:Port"]!),
+                rabbitHost,
+                ushort.Parse(rabbitPort),
                 "/",
                 h =>
                 {
-                    h.Username(builder.Configuration["RabbitMQ:Username"]!);
-                    h.Password(builder.Configuration["RabbitMQ:Password"]!);
+                    h.Username(rabbitUsername);
+                    h.Password(rabbitPassword);
                 });
 
             cfg.ConfigureEndpoints(context);
@@ -137,6 +158,7 @@ builder.Services.AddMassTransit(x =>
 });
 
 builder.Services.AddSignalR();
+builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
@@ -155,7 +177,11 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseExceptionHandler();
-app.UseHttpsRedirection();
+
+if (!app.Environment.IsEnvironment("Docker"))
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseCors("React");
 
@@ -165,6 +191,7 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapHub<MechanicHub>("/hubs/mechanic");
 app.MapHub<StaffHub>("/hubs/staff");
+app.MapHealthChecks("/health");
 
 app.Run();
 

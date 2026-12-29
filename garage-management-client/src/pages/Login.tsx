@@ -32,7 +32,7 @@ function Login() {
 
     try 
     {
-      const response = await fetch(`http://localhost:5022/api/auth/login`, {
+      const response = await fetch(`/api/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
@@ -51,16 +51,22 @@ function Login() {
 
       const data: { token: string } = await response.json()
 
+      if (!data.token) {
+        setError("Invalid login response.")
+        return
+      }
+
       localStorage.setItem("token", data.token)
 
       const roles = getRoles()
 
-      if (roles.includes("Admin")) {
+      if (roles.includes("Admin") || roles.includes("Staff")) {
         navigate("/customers")
-      } else if (roles.includes("Staff")) {
-        navigate("/customers")
-      } else {
+      } else if (roles.includes("Mechanic")) {
         navigate("/mechanictasks")
+      } else {
+        localStorage.removeItem("token")
+        setError("Your account does not have an authorised role.")
       }
     }
     catch 

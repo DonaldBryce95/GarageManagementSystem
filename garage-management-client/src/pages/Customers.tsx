@@ -22,9 +22,14 @@ function Customers() {
       setCustomerError("")
 
       const token = localStorage.getItem("token")
+
+      if (!token) {
+        setCustomerError("You must be logged in to view customers.")
+        return
+      }
       try
       {
-        const response = await fetch(`http://localhost:5022/api/customers`, {
+        const response = await fetch(`/api/customers`, {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -64,7 +69,7 @@ function Customers() {
 
       {customerError && <p>{customerError}</p>}
 
-      {customers.length === 0 && (
+      {!customerError && customers.length === 0 && (
         <p>No customers found.</p>
       )}
 

@@ -12,12 +12,17 @@ function AddCustomer() {
 
   const navigate = useNavigate()
 
-  const handleSubmit = async (event: React.SubmitEvent) => {
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
 
     setCustomerError("")
 
     const token = localStorage.getItem("token")
+
+    if (!token) {
+      setCustomerError("You must be logged in to create a customer.")
+      return
+    }
 
     const customer = {
       firstName: firstName.trim(),
@@ -28,7 +33,7 @@ function AddCustomer() {
 
     try 
     {
-      const response = await fetch(`http://localhost:5022/api/customers`, {
+      const response = await fetch(`/api/customers`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

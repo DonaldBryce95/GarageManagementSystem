@@ -43,9 +43,14 @@ function AddVehicle() {
 
       const token = localStorage.getItem("token")
 
+      if (!token) {
+        setCustomerError("You must be logged in to view customer details.")
+        return
+      }
+
       try
       {
-        const response = await fetch(`http://localhost:5022/api/customers/${id}`, {
+        const response = await fetch(`/api/customers/${id}`, {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -63,14 +68,14 @@ function AddVehicle() {
       }
       catch
       {
-        setCustomerError("Unable to connect to server")
+        setCustomerError("Unable to connect to server.")
       }
     }
 
     getCustomerDetails()
   }, [customerId])
 
-  const handleSubmit = async (event: React.SubmitEvent) => {
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
 
     setVehicleError("")
@@ -91,9 +96,14 @@ function AddVehicle() {
 
     const token = localStorage.getItem("token")
 
+    if (!token) {
+      setCustomerError("You must be logged in to add a vehicle.")
+      return
+    }
+
     try 
     {
-      const response = await fetch(`http://localhost:5022/api/vehicles/${id}/vehicles`, {
+      const response = await fetch(`/api/vehicles/${id}/vehicles`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -144,35 +154,37 @@ function AddVehicle() {
         </div>
       )}
 
-      <form className="add-vehicle-form" onSubmit={handleSubmit}>
-        <label>Make</label>
-        <input
-          required
-          type="text"
-          placeholder="Make"
-          value={make}
-          onChange={(e) => setMake(e.target.value)}
-        />
+      {customer && (
+        <form className="add-vehicle-form" onSubmit={handleSubmit}>
+          <label>Make</label>
+          <input
+            required
+            type="text"
+            placeholder="Make"
+            value={make}
+            onChange={(e) => setMake(e.target.value)}
+          />
 
-        <label>Model</label>
-        <input
-          required
-          type="text"
-          placeholder="Model"
-          value={model}
-          onChange={(e) => setModel(e.target.value)}
-        />
+          <label>Model</label>
+          <input
+            required
+            type="text"
+            placeholder="Model"
+            value={model}
+            onChange={(e) => setModel(e.target.value)}
+          />
 
-        <label>Registration Number</label>
-        <input
-          type="text"
-          placeholder="Registration Number"
-          value={registrationNumber}
-          onChange={(e) => setRegistrationNumber(e.target.value)}
-        />
+          <label>Registration Number</label>
+          <input
+            type="text"
+            placeholder="Registration Number"
+            value={registrationNumber}
+            onChange={(e) => setRegistrationNumber(e.target.value)}
+          />
 
-        <button type="submit">Add Vehicle</button>
-      </form>
+          <button type="submit">Add Vehicle</button>
+        </form>
+      )}
     </div>
   )
 }

@@ -33,13 +33,17 @@ function MechanicTasks() {
   )
 
   useEffect(() => {
+    const token = localStorage.getItem("token")
+
+    if (!token) {
+      setTasksError("You must be logged in to view task details.")
+      return
+    }
     const getTasks = async () => {
       setTasksError("")
-
-      const token = localStorage.getItem("token")
       try 
       {
-        const response = await fetch(`http://localhost:5022/api/mechanictasks`, {
+        const response = await fetch(`/api/mechanictasks`, {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -64,8 +68,8 @@ function MechanicTasks() {
     getTasks()
 
     const connection = new signalR.HubConnectionBuilder()
-      .withUrl("http://localhost:5022/hubs/mechanic", {
-        accessTokenFactory: () => localStorage.getItem("token") ?? ""
+      .withUrl("/hubs/mechanic", {
+        accessTokenFactory: () => token
       })
       .withAutomaticReconnect()
       .build()
@@ -85,11 +89,18 @@ function MechanicTasks() {
   const handleAcceptTask = async (taskId: number) => {
     setTasksError("")
 
+    if (!Number.isInteger(taskId) || taskId <= 0) return
+
     const token = localStorage.getItem("token")
+
+    if (!token) {
+      setTasksError("You must be logged in to accept task.")
+      return
+    }
 
     try 
     {
-      const response = await fetch(`http://localhost:5022/api/mechanictasks/${taskId}/accept`, {
+      const response = await fetch(`/api/mechanictasks/${taskId}/accept`, {
         method: "PATCH",
         headers: {
           Authorization: `Bearer ${token}`
@@ -123,30 +134,34 @@ function MechanicTasks() {
       </button>
 
       <div className="mechanic-task-card">
-        {visibleTasks.map(task => (
-          <div key={task.mechanicTaskId}>
-            <p>Registration: {task.registration}</p>
-            <p>Vehicle: {task.make} {task.model}</p>
-            <p>Appointment: {task.appointmentDate}</p>
-            <p>Booking Type: {bookingTypes[task.bookingType]}</p>
-            <p>Task Status: {taskStatuses[task.status]}</p>
-            <p>Booking Status: {bookingStatuses[task.bookingStatus]}</p>
+        {visibleTasks.length === 0 ? (
+          <p>No tasks available.</p>
+        ) : (
+          visibleTasks.map(task => (
+            <div key={task.mechanicTaskId}>
+              <p>Registration: {task.registration}</p>
+              <p>Vehicle: {task.make} {task.model}</p>
+              <p>Appointment: {task.appointmentDate}</p>
+              <p>Booking Type: {bookingTypes[task.bookingType]}</p>
+              <p>Task Status: {taskStatuses[task.status]}</p>
+              <p>Booking Status: {bookingStatuses[task.bookingStatus]}</p>
 
-            {task.status === 0 ? (
-              <button
-              className="accept-task-button" 
-              onClick={() => handleAcceptTask(task.mechanicTaskId)}>
-                Accept Task
-              </button>
-            ) : task.status === 1 ? (
-              <button
-              className="continue-task-button" 
-              onClick={() => navigate(`/mechanictasks/${task.mechanicTaskId}/service`)}>
-                Continue
-              </button>
-            ) : null}
-          </div>
-        ))}
+              {task.status === 0 ? (
+                <button
+                className="accept-task-button" 
+                onClick={() => handleAcceptTask(task.mechanicTaskId)}>
+                  Accept Task
+                </button>
+              ) : task.status === 1 ? (
+                <button
+                className="continue-task-button" 
+                onClick={() => navigate(`/mechanictasks/${task.mechanicTaskId}/service`)}>
+                  Continue
+                </button>
+              ) : null}
+            </div>
+          ))
+        )}
       </div>
     </div>
 

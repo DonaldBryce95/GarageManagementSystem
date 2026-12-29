@@ -18,7 +18,7 @@ namespace GarageManagementSystem.Api.Controllers
 
     [Authorize(Roles = "Admin, Staff, Mechanic")]
     [HttpGet]
-    public async Task<ActionResult<VehicleDto>> GetVehicles()
+    public async Task<ActionResult<IEnumerable<VehicleDto>>> GetAllVehicles()
     {
       var vehicles = await _vehicleService.GetAllVehiclesAsync();
 

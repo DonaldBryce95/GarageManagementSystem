@@ -22,6 +22,9 @@ namespace GarageManagementSystem.Application.Services
 
     public async Task<MechanicTaskDto> AcceptTaskAsync(int mechanicId, int taskId)
     {
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(mechanicId);
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(taskId);
+
       var task = await _mechanicTaskRepository.GetTaskByTaskIdAsync(taskId);
 
       if(task is null)
@@ -48,6 +51,11 @@ namespace GarageManagementSystem.Application.Services
 
     public async Task CompleteTaskAsync(int taskId, int mechanicId, CompleteTaskDto completeTaskDto)
     {
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(mechanicId);
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(taskId);
+      ArgumentNullException.ThrowIfNull(completeTaskDto);
+      ArgumentNullException.ThrowIfNull(completeTaskDto.FittedPartIds);
+
       var task = await _mechanicTaskRepository.GetTaskDetailsByTaskIdAsync(taskId);
 
       if(task is null)

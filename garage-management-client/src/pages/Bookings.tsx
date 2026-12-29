@@ -85,11 +85,16 @@ function Bookings() {
 
       const token = localStorage.getItem("token")
 
+      if (!token) {
+        setBookingError("You must be logged in to view bookings.")
+        return
+      }
+
       try {
         const formattedDate = getDateKey(startDate)
 
         const response = await fetch(
-          `http://localhost:5022/api/bookings/weekly?startDate=${formattedDate}`, {
+          `/api/bookings/weekly?startDate=${formattedDate}`, {
             headers: {
               Authorization: `Bearer ${token}`
             }
@@ -119,8 +124,13 @@ function Bookings() {
 
       const token = localStorage.getItem("token")
 
+      if (!token) {
+        setMechanicError("You must be logged in to get mechanics.")
+        return
+      }
+
       try {
-        const response = await fetch("http://localhost:5022/api/mechanics", {
+        const response = await fetch("/api/mechanics", {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -192,14 +202,6 @@ function Bookings() {
 
     const durationMinutes =
       (end.getTime() - start.getTime()) / 60000
-
-      console.log({
-      appointment: booking.appointmentDate,
-      end: booking.endDateTime,
-      startHours: start.getHours(),
-      startMinutes,
-      durationMinutes
-    })
 
     const totalMinutes =
       (workingHours.end - workingHours.start) * 60

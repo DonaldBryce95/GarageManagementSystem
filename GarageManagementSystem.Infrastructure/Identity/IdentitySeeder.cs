@@ -45,6 +45,8 @@ namespace GarageManagementSystem.Infrastructure.Identity
         throw new InvalidOperationException("Admin email or password is not configured.");
       }
 
+      adminEmail = adminEmail.Trim();
+
       var adminUser = await _userManager.FindByEmailAsync(adminEmail);
 
       if (adminUser is null)

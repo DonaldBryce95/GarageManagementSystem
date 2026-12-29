@@ -69,14 +69,18 @@ function Mechanic() {
   const [showCompleted, setShowCompleted] = useState(false)
 
   useEffect(() => {
+    const token = localStorage.getItem("token")
+
+    if (!token) {
+      setMechanicError("You must be logged in to view mechanic details.")
+      return
+    }
     const getMechanics = async () => {
       setMechanicError("")
 
-      const token = localStorage.getItem("token")
-
       try
       {
-        const response = await fetch(`http://localhost:5022/api/mechanics`, {
+        const response = await fetch(`/api/mechanics`, {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -102,8 +106,8 @@ function Mechanic() {
     getMechanics()
 
     const connection = new signalR.HubConnectionBuilder()
-      .withUrl("http://localhost:5022/hubs/staff", {
-        accessTokenFactory: () => localStorage.getItem("token") ?? ""
+      .withUrl("/hubs/staff", {
+        accessTokenFactory: () => token
       })
       .withAutomaticReconnect()
       .build()
@@ -116,7 +120,8 @@ function Mechanic() {
               booking.bookingId === event.bookingId
                 ? {
                     ...booking,
-                    mechanicTaskStatus: MechanicTaskStatus.Completed
+                    mechanicTaskStatus: MechanicTaskStatus.Completed,
+                    bookingStatus: BookingStatus.Completed
                   }
                 : booking
             )
@@ -135,14 +140,20 @@ function Mechanic() {
   const handleSendTask = async (bookingId: number) => {
     setTaskError("")
     setTaskMessage("")
+    setMechanicError("")
 
     const token = localStorage.getItem("token")
+
+    if (!token) {
+      setTaskError("You must be logged in to send task.")
+      return
+    }
 
     if(!bookingId) return
 
     try 
     {
-      const response = await fetch(`http://localhost:5022/api/bookings/${bookingId}/tasks`, {
+      const response = await fetch(`/api/bookings/${bookingId}/tasks`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`

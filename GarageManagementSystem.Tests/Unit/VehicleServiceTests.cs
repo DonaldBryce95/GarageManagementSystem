@@ -66,7 +66,7 @@ namespace GarageManagementSystem.Tests.Unit
 
       _customerRepositoryMock.Setup(x => x.GetCustomerByIdAsync(1)).ReturnsAsync((Customer?) null);
 
-      await Assert.ThrowsAsync<ArgumentException>(() => _vehicleService.AddVehicleAsync(1, createVehicleDto));
+      await Assert.ThrowsAsync<KeyNotFoundException>(() => _vehicleService.AddVehicleAsync(1, createVehicleDto));
 
       _customerRepositoryMock.Verify(x => x.GetCustomerByIdAsync(1), Times.Once);
 
@@ -237,7 +237,7 @@ namespace GarageManagementSystem.Tests.Unit
 
       _vehicleRepositoryMock.Setup(x => x.GetVehicleByIdAsync(999)).ReturnsAsync((Vehicle?) null);
 
-      await Assert.ThrowsAsync<InvalidOperationException>(() => _vehicleService.UpdateVehicleAsync(999, updateVehicleDto));
+      await Assert.ThrowsAsync<KeyNotFoundException>(() => _vehicleService.UpdateVehicleAsync(999, updateVehicleDto));
 
       _vehicleRepositoryMock.Verify(x => x.GetVehicleByIdAsync(999), Times.Once);
 
