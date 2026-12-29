@@ -130,7 +130,7 @@ function Bookings() {
       }
 
       try {
-        const response = await fetch("/api/mechanics", {
+        const response = await fetch(`/api/mechanics?page=1&pageSize=9`, {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -142,7 +142,7 @@ function Bookings() {
         }
 
         const data = await response.json()
-        setMechanics(data)
+        setMechanics(data.items)
       } 
       catch 
       {

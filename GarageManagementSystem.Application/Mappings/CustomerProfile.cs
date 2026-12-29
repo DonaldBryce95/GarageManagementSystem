@@ -14,6 +14,8 @@ namespace GarageManagementSystem.Application.Mappings
 
       CreateMap<Customer, CustomerDto>().ForMember(dest => dest.Vehicles, opt => opt.MapFrom(src => src.Vehicles));
 
+      CreateMap<PagedResult<Customer>, PagedResult<CustomerDto>>();
+
       CreateMap<Vehicle, VehicleDto>();
     }
   }

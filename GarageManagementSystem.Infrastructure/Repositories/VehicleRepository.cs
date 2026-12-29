@@ -23,9 +23,21 @@ namespace GarageManagementSystem.Infrastructure.Repositories
       return vehicle;
     }
 
-    public async Task<IEnumerable<Vehicle>> GetAllVehiclesAsync()
+    public async Task<PagedResult<Vehicle>> GetAllVehiclesAsync(int page, int pageSize)
     {
-      return await _dbContext.Vehicles.Include(v => v.Customer).ToListAsync();
+      var totalCount = await _dbContext.Vehicles.CountAsync();
+
+      var vehicles = await _dbContext.Vehicles.Include(v => v.Customer).OrderBy(v => v.VehicleId).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+
+      var result = new PagedResult<Vehicle>
+      {
+        Items = vehicles,
+        Page = page,
+        PageSize = pageSize,
+        TotalCount = totalCount
+      };
+
+      return result;
     }
 
     public async Task<Vehicle?> GetVehicleByIdAndCustomerIdAsync(int vehicleId, int customerId)
@@ -36,6 +48,23 @@ namespace GarageManagementSystem.Infrastructure.Repositories
     public async Task<Vehicle?> GetVehicleByIdAsync(int vehicleId)
     {
       return await _dbContext.Vehicles.FirstOrDefaultAsync(v => v.VehicleId == vehicleId);
+    }
+
+    public async Task<PagedResult<Vehicle>> SearchVehiclesAsync(int page, int pageSize, string searchTerm)
+    {
+      var totalCount = await _dbContext.Vehicles.Where(v => v.RegistrationNumber.Contains(searchTerm) || v.Make.Contains(searchTerm) || v.Model.Contains(searchTerm)).CountAsync();
+
+      var vehicles = await _dbContext.Vehicles.Where(v => v.RegistrationNumber.Contains(searchTerm) || v.Make.Contains(searchTerm) || v.Model.Contains(searchTerm)).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+
+      var result = new PagedResult<Vehicle>
+      {
+        Items = vehicles,
+        Page = page,
+        PageSize = pageSize,
+        TotalCount = totalCount
+      };
+
+      return result;
     }
 
     public async Task<Vehicle> UpdateVehicleAsync(Vehicle vehicle)

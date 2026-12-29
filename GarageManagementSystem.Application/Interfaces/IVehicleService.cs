@@ -1,4 +1,6 @@
 using GarageManagementSystem.Application.Dtos;
+using GarageManagementSystem.Application.Mappings;
+using GarageManagementSystem.Domain.Entities;
 
 namespace GarageManagementSystem.Application.Interfaces
 {
@@ -10,6 +12,8 @@ namespace GarageManagementSystem.Application.Interfaces
 
     Task<VehicleDto?> GetVehicleByIdAsync(int vehicleId);
 
-    Task<IEnumerable<VehicleDto>> GetAllVehiclesAsync();
+    Task<PagedResult<VehicleDto>> GetAllVehiclesAsync(int page, int pageSize);
+
+    Task<PagedResult<VehicleDto>> SearchVehiclesAsync(int page, int pageSize, string searchTerm);
   }
 }

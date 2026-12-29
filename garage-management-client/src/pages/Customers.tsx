@@ -2,6 +2,14 @@ import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import "./Customers.css"
 
+type PagedResult<T> = {
+  items: T[]
+  page: number
+  pageSize: number
+  totalCount: number
+  totalPages: number
+}
+
 type Customer = {
   customerId: number
   firstName: string
@@ -13,23 +21,41 @@ type Customer = {
 function Customers() {
 
   const [customerError, setCustomerError] = useState("")
-  const [customers, setCustomers] = useState<Customer[]>([])
+  const [customers, setCustomers] = useState<PagedResult<Customer> | null>(null)
+  const [searchTerm, setSearchTerm] = useState("")
+  const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("")
+  const [page, setPage] = useState(1)
+  const [pageSize] = useState(9)
 
   const navigate = useNavigate()
 
   useEffect(() => {
+    const timeout = setTimeout(() => {
+      setDebouncedSearchTerm(searchTerm)
+      setPage(1)
+    }, 300)
+
+    return () => clearTimeout(timeout)
+  }, [searchTerm])
+
+  useEffect(() => {
+    const token = localStorage.getItem("token")
+
+    if (!token) {
+      setCustomerError("You must be logged in to view customers.")
+      return
+    }
     const getCustomers = async () => {
       setCustomerError("")
+      setCustomers(null)
 
-      const token = localStorage.getItem("token")
+      const url = debouncedSearchTerm
+        ? `/api/customers/search?page=${page}&pageSize=${pageSize}&searchTerm=${encodeURIComponent(debouncedSearchTerm)}`
+        : `/api/customers?page=${page}&pageSize=${pageSize}`
 
-      if (!token) {
-        setCustomerError("You must be logged in to view customers.")
-        return
-      }
       try
       {
-        const response = await fetch(`/api/customers`, {
+        const response = await fetch(url, {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -52,7 +78,7 @@ function Customers() {
       }
     }
     getCustomers()
-  }, [])
+  }, [page, pageSize, debouncedSearchTerm])
 
   return (
     <div className="customer-page">
@@ -65,15 +91,25 @@ function Customers() {
         >
           Add Customer
         </button>
+        
       </div>
+
+        <div className="customer-search">
+          <input
+            type="text"
+            placeholder="Search customers by name..."
+            value={searchTerm}
+            onChange={e => setSearchTerm(e.target.value)}
+          />
+        </div>
 
       {customerError && <p>{customerError}</p>}
 
-      {!customerError && customers.length === 0 && (
+      {!customerError && customers?.items.length === 0 && (
         <p>No customers found.</p>
       )}
 
-      {customers.map(customer => (
+      {customers?.items.map(customer => (
         <div className="customer-card" 
         key={customer.customerId}
         onClick={() => navigate(`/customers/${customer.customerId}`)}
@@ -92,6 +128,25 @@ function Customers() {
           </div>
         </div>
       ))}
+      <div className="pagination">
+        <button
+          disabled={page === 1}
+          onClick={() => setPage(page - 1)}
+        >
+          Previous
+        </button>
+
+        <span>
+          Page {customers?.page ?? 1} of {customers?.totalPages ?? 1}
+        </span>
+
+        <button
+          disabled={!customers || page >= customers.totalPages}
+          onClick={() => setPage(page + 1)}
+        >
+          Next
+        </button>
+      </div>
     </div>
   )
 }

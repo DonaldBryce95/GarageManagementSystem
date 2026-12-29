@@ -9,6 +9,8 @@ namespace GarageManagementSystem.Application.Mappings
     public MechanicProfile()
     {
       CreateMap<Mechanic, MechanicDto>();
+
+      CreateMap<PagedResult<Mechanic>, PagedResult<MechanicDto>>();
     }
   }
 }

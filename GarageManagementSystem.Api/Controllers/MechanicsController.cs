@@ -18,9 +18,9 @@ namespace GarageManagementSystem.Api.Controllers
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<MechanicDto>>> GetAllMechanics()
+    public async Task<ActionResult<IEnumerable<MechanicDto>>> GetAllMechanics([FromQuery] int page, [FromQuery] int pageSize)
     {
-      var mechanics = await _mechanicService.GetAllMechanicsAsync();
+      var mechanics = await _mechanicService.GetAllMechanicsAsync(page, pageSize);
 
       return Ok(mechanics);
     }

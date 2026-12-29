@@ -1,4 +1,5 @@
 using GarageManagementSystem.Application.Interfaces;
+using GarageManagementSystem.Application.Services;
 using GarageManagementSystem.Domain.Entities;
 using GarageManagementSystem.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
@@ -23,9 +24,21 @@ namespace GarageManagementSystem.Infrastructure.Repositories
       return mechanic;
     }
 
-    public async Task<IEnumerable<Mechanic>> GetAllMechanicsAsync()
+    public async Task<PagedResult<Mechanic>> GetAllMechanicsAsync(int page, int pageSize)
     {
-      return await _dbContext.Mechanics.Include(m => m.Bookings).ThenInclude(b => b.MechanicTasks).ToListAsync();
+      var totalCount = await _dbContext.Mechanics.CountAsync();
+
+      var mechanics = await _dbContext.Mechanics.Include(m => m.Bookings).ThenInclude(b => b.MechanicTasks).Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+
+      var result = new PagedResult<Mechanic>
+      {
+        Items = mechanics,
+        Page = page,
+        PageSize = pageSize,
+        TotalCount = totalCount
+      };
+
+      return result;
     }
 
     public async Task<Mechanic?> GetMechanicByIdAsync(int mechanicId)

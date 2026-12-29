@@ -34,11 +34,14 @@ namespace GarageManagementSystem.Application.Services
       return _mapper.Map<MechanicDto>(createdMechanic);
     }
 
-    public async Task<IEnumerable<MechanicDto>> GetAllMechanicsAsync()
+    public async Task<PagedResult<MechanicDto>> GetAllMechanicsAsync(int page, int pageSize)
     {
-      var mechanics = await _mechanicRepository.GetAllMechanicsAsync();
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageSize);
+      
+      var mechanics = await _mechanicRepository.GetAllMechanicsAsync(page, pageSize);
 
-      return _mapper.Map<IEnumerable<MechanicDto>>(mechanics);
+      return _mapper.Map<PagedResult<MechanicDto>>(mechanics);
     }
   }
 }

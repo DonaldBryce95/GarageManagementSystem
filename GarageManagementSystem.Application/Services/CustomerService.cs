@@ -34,11 +34,14 @@ namespace GarageManagementSystem.Application.Services
       return _mapper.Map<CustomerDto>(newCustomer);
     }
 
-    public async Task<IEnumerable<CustomerDto>> GetAllCustomersAsync()
+    public async Task<PagedResult<CustomerDto>> GetAllCustomersAsync(int page, int pageSize)
     {
-      var customers = await _customerRepository.GetAllCustomersAsync();
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageSize);
 
-      return _mapper.Map<IEnumerable<CustomerDto>>(customers);
+      var customers = await _customerRepository.GetAllCustomersAsync(page, pageSize);
+
+      return _mapper.Map<PagedResult<CustomerDto>>(customers);
     }
 
     public async Task<CustomerDto?> GetCustomerByIdAsync(int customerId)
@@ -53,6 +56,17 @@ namespace GarageManagementSystem.Application.Services
       }
 
       return _mapper.Map<CustomerDto>(customer);
+    }
+
+    public async Task<PagedResult<CustomerDto>> SearchCustomersAsync(int page, int pageSize, string searchTerm)
+    {
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(page);
+      ArgumentOutOfRangeException.ThrowIfNegativeOrZero(pageSize);
+      ArgumentException.ThrowIfNullOrWhiteSpace(searchTerm);
+
+      var customers = await _customerRepository.SearchCustomersAsync(page, pageSize, searchTerm);
+
+      return _mapper.Map<PagedResult<CustomerDto>>(customers);
     }
 
     public async Task<CustomerDto> UpdateCustomerAsync(int customerId, UpdateCustomerDto updateCustomerDto)

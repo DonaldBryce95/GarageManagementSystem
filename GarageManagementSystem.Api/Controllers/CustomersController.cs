@@ -1,5 +1,6 @@
 using GarageManagementSystem.Application.Dtos;
 using GarageManagementSystem.Application.Interfaces;
+using GarageManagementSystem.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,9 +19,9 @@ namespace GarageManagementSystem.Api.Controllers
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<CustomerDto>>> GetAllCustomers()
+    public async Task<ActionResult<PagedResult<CustomerDto>>> GetAllCustomers(int page, int pageSize)
     {
-      var customers = await _customerService.GetAllCustomersAsync();
+      var customers = await _customerService.GetAllCustomersAsync(page, pageSize);
 
       return Ok(customers);
     }
@@ -52,6 +53,14 @@ namespace GarageManagementSystem.Api.Controllers
       var customer = await _customerService.UpdateCustomerAsync(customerId, updateCustomerDto);
 
       return Ok(customer);
+    }
+
+    [HttpGet("search")]
+    public async Task<ActionResult<PagedResult<CustomerDto>>> SearchCustomer([FromQuery] int page, [FromQuery] int pageSize, [FromQuery] string searchTerm)
+    {
+      var customers = await _customerService.SearchCustomersAsync(page, pageSize, searchTerm);
+
+      return Ok(customers);
     }
   }
 }
