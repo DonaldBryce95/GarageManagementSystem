@@ -30,6 +30,8 @@ namespace GarageManagementSystem.Infrastructure.Data
 
     public DbSet<ServiceKitPart> ServiceKitParts { get; set; } = null!;
 
+    public DbSet<OutboxMessage> OutboxMessages { get; set; } = null!;
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
       base.OnModelCreating(modelBuilder);

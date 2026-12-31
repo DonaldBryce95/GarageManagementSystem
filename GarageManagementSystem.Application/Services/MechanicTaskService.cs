@@ -1,3 +1,4 @@
+using System.Text.Json;
 using AutoMapper;
 using GarageManagementSystem.Application.Dtos;
 using GarageManagementSystem.Application.Events;
@@ -11,13 +12,10 @@ namespace GarageManagementSystem.Application.Services
 
     private readonly IMapper _mapper;
 
-    private readonly IEventPublisher _eventPublisher;
-
-    public MechanicTaskService(IMechanicTaskRepository mechanicTaskRepository, IMapper mapper, IEventPublisher eventPublisher)
+    public MechanicTaskService(IMechanicTaskRepository mechanicTaskRepository, IMapper mapper)
     {
       _mechanicTaskRepository = mechanicTaskRepository;
       _mapper = mapper;
-      _eventPublisher = eventPublisher;
     }
 
     public async Task<MechanicTaskDto> AcceptTaskAsync(int mechanicId, int taskId)
@@ -104,8 +102,6 @@ namespace GarageManagementSystem.Application.Services
       task.Status = MechanicTaskStatus.Completed;
       task.Booking.BookingStatus = BookingStatus.Completed;
 
-      await _mechanicTaskRepository.SaveAsync(task);
-
       var taskCompletedEvent = new MechanicTaskCompletedEvent
       {
         MechanicTaskId = task.MechanicTaskId,
@@ -113,7 +109,15 @@ namespace GarageManagementSystem.Application.Services
         BookingId = task.Booking.BookingId
       };
 
-      await _eventPublisher.PublishAsync(taskCompletedEvent);
+      var outboxMessage = new OutboxMessage
+      {
+        Id = Guid.NewGuid(),
+        Type = nameof(MechanicTaskCompletedEvent),
+        Content = JsonSerializer.Serialize(taskCompletedEvent),
+        CreatedAt = DateTime.UtcNow
+      };
+
+      await _mechanicTaskRepository.SaveAsync(task, outboxMessage);
     }
 
     public async Task<IEnumerable<MechanicTaskDto>> GetAllMechanicTasksByIdAsync(int mechanicId)

@@ -6,7 +6,9 @@ namespace GarageManagementSystem.Application.Interfaces
   {
     Task SaveAsync(MechanicTask mechanicTask);
 
-    Task CreateAsync(MechanicTask mechanicTask);
+    Task SaveAsync(MechanicTask mechanicTask, OutboxMessage outboxMessage);
+
+    Task CreateAsync(MechanicTask mechanicTask, Func<MechanicTask, OutboxMessage> createOutboxMessage);
 
     Task<MechanicTask?> GetTaskByBookingIdAsync(int bookingId);
 

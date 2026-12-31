@@ -14,11 +14,50 @@ namespace GarageManagementSystem.Infrastructure.Repositories
       _dbContext = dbContext;
     }
 
-    public async Task CreateAsync(MechanicTask mechanicTask)
+    public async Task CreateAsync(MechanicTask mechanicTask, Func<MechanicTask, OutboxMessage> createOutboxMessage)
     {
-      await _dbContext.MechanicTasks.AddAsync(mechanicTask);
+      await using var transaction = await _dbContext.Database.BeginTransactionAsync();
 
-      await _dbContext.SaveChangesAsync();
+      try
+      {
+        await _dbContext.MechanicTasks.AddAsync(mechanicTask);
+
+        await _dbContext.SaveChangesAsync();
+
+        var outboxMessage = createOutboxMessage(mechanicTask);
+
+        await _dbContext.OutboxMessages.AddAsync(outboxMessage);
+
+        await _dbContext.SaveChangesAsync();
+
+        await transaction.CommitAsync();
+      }
+      catch
+      {
+        await transaction.RollbackAsync();
+        throw;
+      }
+    }
+
+    public async Task SaveAsync(MechanicTask mechanicTask, OutboxMessage outboxMessage)
+    {
+      await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+
+      try
+      {
+        await _dbContext.SaveChangesAsync();
+
+        await _dbContext.OutboxMessages.AddAsync(outboxMessage);
+
+        await _dbContext.SaveChangesAsync();
+
+        await transaction.CommitAsync();
+      }
+      catch
+      {
+        await transaction.RollbackAsync();
+        throw;
+      }
     }
 
     public async Task<IEnumerable<MechanicTask>> GetAllMechanicTasksByIdAsync(int mechanicId)

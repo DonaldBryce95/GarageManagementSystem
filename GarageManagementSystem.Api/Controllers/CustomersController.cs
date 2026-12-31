@@ -19,7 +19,7 @@ namespace GarageManagementSystem.Api.Controllers
     }
 
     [HttpGet]
-    public async Task<ActionResult<PagedResult<CustomerDto>>> GetAllCustomers(int page, int pageSize)
+    public async Task<ActionResult<PagedResult<CustomerDto>>> GetAllCustomers([FromQuery] int page = 1, [FromQuery] int pageSize = 9)
     {
       var customers = await _customerService.GetAllCustomersAsync(page, pageSize);
 

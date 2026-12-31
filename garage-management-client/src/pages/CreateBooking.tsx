@@ -1,4 +1,5 @@
 import { useEffect, useState, type SubmitEvent } from "react"
+import { useNavigate } from "react-router-dom"
 import './CreateBooking.css'
 
 type Customer = {
@@ -49,10 +50,11 @@ function CreateBooking() {
   const [selectedMechanicId, setSelectedMechanicId] = useState("")
   const [bookingType, setBookingType] = useState("")
   const [bookingError, setBookingError] = useState("")
-  const [bookingSuccess, setBookingSuccess] = useState("")
 
   const [serviceKit, setServiceKit] = useState<ServiceKit | null>(null)
   const [serviceKitError, setServiceKitError] = useState("")
+  
+  const navigate = useNavigate()
 
   const canGetServiceKit =
   selectedCustomerId !== "" && 
@@ -86,7 +88,7 @@ function CreateBooking() {
 
       try
       {
-        const response = await fetch(`/api/customers`, {
+        const response = await fetch(`/api/customers?page=1&pageSize=10`, {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -101,7 +103,7 @@ function CreateBooking() {
 
         const data = await response.json()
 
-        setCustomers(data)
+        setCustomers(data.items)
       }
       catch 
       {
@@ -173,7 +175,7 @@ function CreateBooking() {
       }
       try 
       {
-        const response = await fetch(`/api/mechanics`, {
+        const response = await fetch(`/api/mechanics?page=1&pageSize=10`, {
           headers: {
             Authorization: `Bearer ${token}`
           }
@@ -187,7 +189,7 @@ function CreateBooking() {
 
         const data = await response.json()
 
-        setMechanics(data)
+        setMechanics(data.items)
       }
       catch
       {
@@ -202,7 +204,6 @@ function CreateBooking() {
     e.preventDefault()
 
     setBookingError("")
-    setBookingSuccess("")
     setServiceKitError("")
 
     const token = localStorage.getItem("token")
@@ -237,9 +238,9 @@ function CreateBooking() {
         return
       }
 
-      setBookingSuccess("Booking created successfully.")
-
       setServiceKit(null)
+
+      navigate("/dashboard")
     }
     catch
     {
@@ -254,6 +255,7 @@ function CreateBooking() {
     const token = localStorage.getItem("token")
 
     if (!token) {
+      setVehicles([])
       setCustomerError("You must be logged in to get service kits.")
       return
     }
@@ -269,7 +271,7 @@ function CreateBooking() {
 
     try 
     {
-      const response = await fetch(`/api/parts/service-kit/${selectedVehicle.make}/${selectedVehicle.model}`, {
+      const response = await fetch(`/api/parts/service-kit/${encodeURIComponent(selectedVehicle.make)}/${encodeURIComponent(selectedVehicle.model)}`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -296,7 +298,6 @@ function CreateBooking() {
     <div className="create-booking-page">
       {customerError && <p className="create-booking-error">{customerError}</p>}
       {bookingError && <p className="create-booking-error">{bookingError}</p>}
-      {bookingSuccess && <p className="create-booking-success">{bookingSuccess}</p>}
 
       {serviceKitError && <p>{serviceKitError}</p>}
 
