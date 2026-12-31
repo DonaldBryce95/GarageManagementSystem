@@ -1,0 +1,26 @@
+name: Garage Management System CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/github-actions-ci
+  pull_request:
+    branches:
+      - main
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Restore dependencies
+        run: dotnet restore GarageManagementSystem.slnx
+      - name: Build solution
+        run: dotnet build GarageManagementSystem.slnx --no-restore --configuration Release
+      - name: Run tests
+        run: dotnet test GarageManagementSystem.slnx --no-build --configuration Release
