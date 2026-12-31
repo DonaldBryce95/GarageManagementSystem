@@ -33,7 +33,6 @@ function Dashboard() {
       {
         const response = await fetch(`/api/dashboard/statistics`, {
           headers: {
-            "Content-Type": "application/json",
             Authorization: `Bearer ${token}`
           }
         })

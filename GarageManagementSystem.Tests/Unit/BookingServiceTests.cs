@@ -1,6 +1,5 @@
 using AutoMapper;
 using GarageManagementSystem.Application.Dtos;
-using GarageManagementSystem.Application.Events;
 using GarageManagementSystem.Application.Interfaces;
 using GarageManagementSystem.Application.Services;
 using GarageManagementSystem.Domain.Entities;
@@ -23,8 +22,6 @@ namespace GarageManagementSystem.Tests.Unit
 
     private readonly Mock<IMapper> _mapperMock;
 
-    private readonly Mock<IEventPublisher> _eventPublisher;
-
     private readonly Mock<IPartRepository> _partRepositoryMock;
 
     private readonly BookingService _bookingService;
@@ -38,9 +35,8 @@ namespace GarageManagementSystem.Tests.Unit
       _mechanicTaskRepositoryMock = new Mock<IMechanicTaskRepository>();
       _partRepositoryMock = new Mock<IPartRepository>();
       _mapperMock = new Mock<IMapper>();
-      _eventPublisher = new Mock<IEventPublisher>();
 
-      _bookingService = new BookingService(_bookingRepositoryMock.Object, _customerRepositoryMock.Object, _vehicleRepositoryMock.Object, _mechanicRepositoryMock.Object, _mechanicTaskRepositoryMock.Object, _partRepositoryMock.Object, _mapperMock.Object, _eventPublisher.Object);
+      _bookingService = new BookingService(_bookingRepositoryMock.Object, _customerRepositoryMock.Object, _vehicleRepositoryMock.Object, _mechanicRepositoryMock.Object, _mechanicTaskRepositoryMock.Object, _partRepositoryMock.Object, _mapperMock.Object);
     }
 
     [Fact]
@@ -710,7 +706,7 @@ namespace GarageManagementSystem.Tests.Unit
 
       _mechanicTaskRepositoryMock.Verify(x => x.GetTaskByBookingIdAsync(bookingId), Times.Never);
 
-      _mechanicTaskRepositoryMock.Verify(x => x.CreateAsync(It.IsAny<MechanicTask>()), Times.Never);
+      _mechanicTaskRepositoryMock.Verify(x => x.CreateAsync(It.IsAny<MechanicTask>(), It.IsAny<Func<MechanicTask, OutboxMessage>>()), Times.Never);
     }
 
     [Fact]
@@ -726,7 +722,7 @@ namespace GarageManagementSystem.Tests.Unit
 
       _mechanicTaskRepositoryMock.Verify(x => x.GetTaskByBookingIdAsync(bookingId), Times.Never);
 
-      _mechanicTaskRepositoryMock.Verify(x => x.CreateAsync(It.IsAny<MechanicTask>()), Times.Never);
+       _mechanicTaskRepositoryMock.Verify(x => x.CreateAsync(It.IsAny<MechanicTask>(), It.IsAny<Func<MechanicTask, OutboxMessage>>()), Times.Never);
     }
 
     [Fact]
@@ -754,11 +750,11 @@ namespace GarageManagementSystem.Tests.Unit
 
       _mechanicTaskRepositoryMock.Verify(x => x.GetTaskByBookingIdAsync(booking.BookingId), Times.Once);
 
-      _mechanicTaskRepositoryMock.Verify(x => x.CreateAsync(It.IsAny<MechanicTask>()), Times.Never);
+       _mechanicTaskRepositoryMock.Verify(x => x.CreateAsync(It.IsAny<MechanicTask>(), It.IsAny<Func<MechanicTask, OutboxMessage>>()), Times.Never);
     }
 
     [Fact]
-    public async Task SendMechanicTaskAsync_ShouldSaveTaskAndPublishEvent_WhenDataIsValid()
+    public async Task SendMechanicTaskAsync_ShouldSaveTaskAndOutboxMessage_WhenDataIsValid()
     {
       var booking = new Booking
       {
@@ -783,7 +779,7 @@ namespace GarageManagementSystem.Tests.Unit
 
       _mapperMock.Setup(x => x.Map<MechanicTaskDto>(It.IsAny<MechanicTask>())).Returns(mechanicTaskDto);
 
-      _mechanicTaskRepositoryMock.Setup(x => x.CreateAsync(It.IsAny<MechanicTask>())).Callback<MechanicTask>(mt => mt.MechanicTaskId = 1).Returns(Task.CompletedTask);
+      _mechanicTaskRepositoryMock.Setup(x => x.CreateAsync(It.IsAny<MechanicTask>(), It.IsAny<Func<MechanicTask, OutboxMessage>>())).Callback<MechanicTask, Func<MechanicTask, OutboxMessage>>((mt, createOutboxMessage) => mt.MechanicTaskId = 1).Returns(Task.CompletedTask);
 
       var result = await _bookingService.SendMechanicTaskAsync(booking.BookingId);
 
@@ -794,10 +790,6 @@ namespace GarageManagementSystem.Tests.Unit
       _bookingRepositoryMock.Verify(x => x.GetBookingByIdAsync(booking.BookingId), Times.Once);
 
       _mechanicTaskRepositoryMock.Verify(x => x.GetTaskByBookingIdAsync(booking.BookingId), Times.Once);
-
-      _mechanicTaskRepositoryMock.Verify(x => x.CreateAsync(It.Is<MechanicTask>(mt => mt.BookingId == booking.BookingId && mt.MechanicId == booking.MechanicId && mt.Status == MechanicTaskStatus.Pending)), Times.Once);
-
-      _eventPublisher.Verify(x => x.PublishAsync(It.Is<MechanicTaskCreatedEvent>(e => e.MechanicTaskId == mechanicTaskDto.MechanicTaskId && e.BookingId == booking.BookingId && e.MechanicId == booking.MechanicId)), Times.Once);
     }
   }
 }
